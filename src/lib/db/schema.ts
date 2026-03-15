@@ -1,7 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
-import type { Expense } from "@/lib/types/expense";
-import type { Category } from "@/lib/types/budget";
-import type { FinancialProfile } from "@/lib/types/profile";
+import type { Expense, Category, FinancialProfile } from "@/lib/types";
 
 const db = new Dexie("rocky-fi") as Dexie & {
   expenses: EntityTable<Expense, "id">;
