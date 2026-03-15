@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useProfile } from "@/lib/hooks/useProfile";
-import type { SavingsGoalType } from "@/lib/types/profile";
+import { useProfile } from "@/lib/hooks/profile/useProfile";
+import type { SavingsGoalType } from "@/lib/types";
 
 export default function SettingsPage() {
   const { profile, loading, updateProfile } = useProfile();

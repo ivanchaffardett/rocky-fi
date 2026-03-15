@@ -1,3 +1,3 @@
-export * from "./expense";
-export * from "./budget";
-export * from "./profile";
+export * from "./expense/expense.types";
+export * from "./budget/budget.types";
+export * from "./profile/profile.types";
