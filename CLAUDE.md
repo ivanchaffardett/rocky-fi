@@ -137,6 +137,27 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 ```
 
+## Theming & Dark Mode
+
+- **Library:** `next-themes` — wraps the root layout, sets `.dark` class on `<html>`, persists preference to localStorage, respects OS `prefers-color-scheme`.
+- **Strategy:** Tailwind `dark:` variant is activated by the `.dark` class (configured via `@custom-variant dark` in globals.css).
+- **Color tokens:** All colors are CSS custom properties defined in `globals.css` under `:root` (light) and `.dark`. Never use raw Tailwind color classes (e.g. `bg-gray-50`) — always use semantic tokens.
+- **Semantic token mapping:**
+
+| Token | Use for |
+|---|---|
+| `bg-background` / `text-foreground` | Page background and primary text |
+| `bg-card` / `text-card-foreground` | Surface cards and panels |
+| `bg-muted` / `text-muted-foreground` | Subtle backgrounds and secondary text |
+| `border-border` | All borders and dividers |
+| `bg-primary` / `text-primary-foreground` | CTAs, active states, links |
+| `text-positive` / `bg-positive-subtle` | Income, savings, under-budget amounts |
+| `text-negative` / `bg-negative-subtle` | Overspend, debt, errors |
+| `text-warning` / `bg-warning-subtle` | Approaching budget limit |
+| `bg-destructive` | Destructive actions |
+
+- **Adding a theme toggle:** create a button that calls `useTheme()` from `next-themes` and sets `"light"` / `"dark"` / `"system"`.
+
 ## Key Decisions & Constraints
 
 - Use `--webpack` flag always — never remove it from dev/build scripts.

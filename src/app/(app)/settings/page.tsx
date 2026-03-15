@@ -75,32 +75,32 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <p className="text-gray-500 text-sm">Loading…</p>
+        <p className="text-muted-foreground text-sm">Loading…</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
-      <header className="bg-white border-b border-gray-200 px-4 py-4">
-        <h1 className="text-lg font-semibold text-gray-900">Settings</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Financial profile</p>
+    <div className="min-h-screen bg-background pb-24">
+      <header className="bg-card border-b border-border px-4 py-4">
+        <h1 className="text-lg font-semibold text-foreground">Settings</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">Financial profile</p>
       </header>
 
       <form onSubmit={handleSubmit} className="px-4 py-6 space-y-6">
         {/* Net Monthly Income */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm space-y-2">
+        <div className="bg-card rounded-2xl p-4 shadow-sm space-y-2">
           <label
             htmlFor="income"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-foreground"
           >
             Net monthly income
           </label>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-muted-foreground">
             Your take-home pay after taxes and deductions.
           </p>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
               $
             </span>
             <input
@@ -115,31 +115,31 @@ export default function SettingsPage() {
               }}
               onBlur={() => setIncomeDisplay(formatIncome(income))}
               onFocus={() => setIncomeDisplay(income)}
-              placeholder="0.00"
+              placeholder="0"
               required
-              className="w-full pl-7 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-7 pr-3 py-2.5 border border-border rounded-xl text-sm bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
             />
           </div>
         </div>
 
         {/* Savings Goal */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+        <div className="bg-card rounded-2xl p-4 shadow-sm space-y-3">
           <div>
-            <p className="text-sm font-medium text-gray-700">Savings goal</p>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <p className="text-sm font-medium text-foreground">Savings goal</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
               How much you want to save each billing cycle.
             </p>
           </div>
 
           {/* Toggle */}
-          <div className="flex rounded-xl border border-gray-200 overflow-hidden">
+          <div className="flex rounded-xl border border-border overflow-hidden">
             <button
               type="button"
               onClick={() => setSavingsType("percentage")}
               className={`flex-1 py-2 text-sm font-medium transition-colors ${
                 savingsType === "percentage"
-                  ? "bg-blue-500 text-white"
-                  : "text-gray-500 hover:bg-gray-50"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted"
               }`}
             >
               Percentage
@@ -149,8 +149,8 @@ export default function SettingsPage() {
               onClick={() => setSavingsType("fixed")}
               className={`flex-1 py-2 text-sm font-medium transition-colors ${
                 savingsType === "fixed"
-                  ? "bg-blue-500 text-white"
-                  : "text-gray-500 hover:bg-gray-50"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted"
               }`}
             >
               Fixed amount
@@ -159,7 +159,7 @@ export default function SettingsPage() {
 
           <div className="relative">
             {savingsType === "fixed" && (
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
                 $
               </span>
             )}
@@ -172,12 +172,12 @@ export default function SettingsPage() {
               onChange={(e) => setSavingsValue(e.target.value)}
               placeholder={savingsType === "percentage" ? "20" : "0.00"}
               required
-              className={`w-full py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              className={`w-full py-2.5 border border-border rounded-xl text-sm bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent ${
                 savingsType === "fixed" ? "pl-7 pr-3" : "pl-3 pr-8"
               }`}
             />
             {savingsType === "percentage" && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
                 %
               </span>
             )}
@@ -187,7 +187,7 @@ export default function SettingsPage() {
           {savingsType === "percentage" &&
             parseInt(income, 10) > 0 &&
             parseFloat(savingsValue) > 0 && (
-              <p className="text-xs text-blue-600">
+              <p className="text-xs text-positive">
                 ≈ $
                 {Math.round(
                   (parseInt(income, 10) * parseFloat(savingsValue)) / 100
@@ -198,14 +198,14 @@ export default function SettingsPage() {
         </div>
 
         {/* Billing Cutoff Day */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm space-y-2">
+        <div className="bg-card rounded-2xl p-4 shadow-sm space-y-2">
           <label
             htmlFor="cutoff"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-foreground"
           >
             Billing cycle start day
           </label>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-muted-foreground">
             The day of the month your billing cycle resets (1–28).
           </p>
           <input
@@ -217,19 +217,19 @@ export default function SettingsPage() {
             value={cutoffDay}
             onChange={(e) => setCutoffDay(e.target.value)}
             required
-            className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2.5 border border-border rounded-xl text-sm bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
           />
         </div>
 
         {/* Status feedback */}
         {status === "saved" && (
-          <div className="bg-green-50 border border-green-200 rounded-xl px-4 py-3">
-            <p className="text-sm text-green-700 font-medium">Profile saved.</p>
+          <div className="bg-positive-subtle border border-positive/20 rounded-xl px-4 py-3">
+            <p className="text-sm text-positive font-medium">Profile saved.</p>
           </div>
         )}
         {status === "error" && (
-          <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-            <p className="text-sm text-red-700">
+          <div className="bg-negative-subtle border border-negative/20 rounded-xl px-4 py-3">
+            <p className="text-sm text-negative">
               Please check your values. Income must be positive, cutoff day
               1–28, and percentage savings must be between 0–100.
             </p>
@@ -238,7 +238,7 @@ export default function SettingsPage() {
 
         <button
           type="submit"
-          className="w-full bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-medium py-3 rounded-2xl transition-colors text-sm"
+          className="w-full bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground font-medium py-3 rounded-2xl transition-colors text-sm"
         >
           Save profile
         </button>
