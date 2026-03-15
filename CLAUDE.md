@@ -71,17 +71,35 @@ src/
 - `Category` — name, type (`fixed` | `dynamic`), monthly spending limit, color, icon
 - `Expense` — categoryId, amount, description, date (ISO), type (`fixed` | `dynamic`), synced flag
 
+## Team
+
+| Person | Role |
+|---|---|
+| Ivan | Budget categories + fixed expenses, History & analytics |
+| Ariam | Expense logging, Dashboard, Auth UI |
+
+Both are working UI-first. Backend work (Supabase sync, Excel import, month-end summary) is tackled together after the UI is solid.
+
+## Branching Convention
+
+- `main` — stable, always deployable
+- `ivan/<feature>` — Ivan's feature branches (e.g. `ivan/budget-categories`)
+- `ariam/<feature>` — Ariam's feature branches (e.g. `ariam/expense-logging`)
+- Open a PR to merge into `main` when a feature is complete
+
 ## Feature Implementation Order
 
-1. ✅ Project initialization (done)
-2. ⬜ Financial profile setup
-3. ⬜ Budget categories + fixed expenses
-4. ⬜ Expense logging (fast-input UI)
-5. ⬜ Dashboard (real-time overview + smart alerts)
-6. ⬜ History & analytics (charts, month-over-month)
-7. ⬜ Auth + Supabase cloud sync
-8. ⬜ Excel import
-9. ⬜ Month-end summary (auto-generated)
+| # | Feature | Owner | Status | Branch |
+|---|---|---|---|---|
+| 1 | Project initialization | — | ✅ Done | — |
+| 2 | Financial profile setup | Ivan | ✅ Done | — |
+| 3 | Budget categories + fixed expenses | Ivan | 🔲 Up next | `ivan/budget-categories` |
+| 4 | Expense logging (fast-input UI) | Ariam | 🔲 Up next | `ariam/expense-logging` |
+| 5 | Dashboard (real-time overview + smart alerts) | Ariam | 🔲 Blocked by 3 & 4 | `ariam/dashboard` |
+| 6 | History & analytics (charts, month-over-month) | Ivan | 🔲 Blocked by 3 & 4 | `ivan/history` |
+| 7 | Auth + Supabase cloud sync | Together | 🔲 Backend phase | — |
+| 8 | Excel import | Together | 🔲 Backend phase | — |
+| 9 | Month-end summary (auto-generated) | Together | 🔲 Backend phase | — |
 
 ## Environment Variables
 
