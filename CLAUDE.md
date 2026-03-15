@@ -121,7 +121,7 @@ Both are working UI-first. Backend work (Supabase sync, Excel import, month-end 
 |---|---|---|---|---|
 | 1 | Project initialization | — | ✅ Done | — |
 | 2 | Financial profile setup | Ivan | ✅ Done | — |
-| 3 | Budget categories + fixed expenses | Ivan | 🔲 Up next | `ivan/budget-categories` |
+| 3 | Budget categories + fixed expenses | Ivan | ✅ Done | — |
 | 4 | Expense logging (fast-input UI) | Ariam | 🔲 Up next | `ariam/expense-logging` |
 | 5 | Dashboard (real-time overview + smart alerts) | Ariam | 🔲 Blocked by 3 & 4 | `ariam/dashboard` |
 | 6 | History & analytics (charts, month-over-month) | Ivan | 🔲 Blocked by 3 & 4 | `ivan/history` |
