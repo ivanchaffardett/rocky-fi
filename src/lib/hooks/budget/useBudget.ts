@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { budgetRepository } from "@/lib/db/budget/budget.repository";
+import { expenseRepository } from "@/lib/db/expense/expense.repository";
 import type { Category } from "@/lib/types";
 
 export function useBudget() {
@@ -26,7 +27,10 @@ export function useBudget() {
   }
 
   async function removeCategory(id: number) {
-    await budgetRepository.remove(id);
+    await Promise.all([
+      budgetRepository.remove(id),
+      expenseRepository.removeByCategoryId(id),
+    ]);
     setCategories((prev) => prev.filter((c) => c.id !== id));
   }
 

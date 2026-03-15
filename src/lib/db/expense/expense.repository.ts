@@ -25,4 +25,8 @@ export const expenseRepository: IExpenseRepository = {
   async remove(id: number): Promise<void> {
     await db.expenses.delete(id);
   },
+
+  async removeByCategoryId(categoryId: number): Promise<void> {
+    await db.expenses.where("categoryId").equals(categoryId).delete();
+  },
 };
