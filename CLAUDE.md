@@ -32,8 +32,8 @@ npm run lint      # ESLint
 ```
 src/
 ├── app/
-│   ├── (auth)/login        # Login page
-│   ├── (auth)/signup       # Signup page
+│   ├── (auth)/login/       # Login page
+│   ├── (auth)/signup/      # Signup page
 │   ├── (app)/              # Protected app shell (layout with BottomNav)
 │   │   ├── page.tsx        # Dashboard
 │   │   ├── expenses/       # Expense log + fast-add
@@ -44,26 +44,54 @@ src/
 │   └── api/sync/           # Cloud sync endpoint
 ├── components/
 │   ├── ui/                 # shadcn/ui (auto-generated, do not edit manually)
+│   ├── design-system/      # Reusable primitives shared across features
+│   │   └── primitives/     # AmountText, ProgressBar, CategoryBadge, EmptyState
 │   ├── dashboard/          # BudgetOverview, SavingsTracker, SpendingChart, SmartAlerts
 │   ├── expenses/           # ExpenseForm (fast-input), ExpenseList
 │   ├── budget/             # CategoryCard, BudgetSetup
 │   ├── history/            # MonthSummary, TrendChart
 │   └── shared/             # BottomNav, Header, OfflineBanner
 ├── lib/
-│   ├── db/                 # Dexie schema + CRUD (schema.ts, expenses.ts, budget.ts, profile.ts, fixed-expenses.ts)
+│   ├── db/                 # Dexie implementations, organized by entity
+│   │   ├── schema.ts       # Dexie db instance + table definitions
+│   │   ├── profile/        # profile.repository.ts
+│   │   ├── budget/         # budget.repository.ts
+│   │   ├── expense/        # expense.repository.ts
+│   │   └── fixed-expenses/ # fixed-expenses.ts (auto-seeds recurring expenses)
+│   ├── repositories/       # Abstract repository interfaces (no Dexie dependency)
+│   │   ├── profile/        # IProfileRepository
+│   │   ├── budget/         # IBudgetRepository
+│   │   └── expense/        # IExpenseRepository
+│   ├── hooks/              # React hooks, organized by domain
+│   │   ├── profile/        # useProfile.ts
+│   │   ├── budget/         # useBudget.ts
+│   │   ├── expense/        # useExpenses.ts
+│   │   ├── dashboard/      # useAlerts.ts, useSavings.ts
+│   │   └── sync/           # useSync.ts
 │   ├── supabase/           # client.ts (browser), server.ts (SSR), sync.ts
-│   ├── hooks/              # useExpenses, useBudget, useSavings, useAlerts, useSync
-│   ├── utils/              # currency.ts, dates.ts, calculations.ts, excel-import.ts
-│   └── types/              # expense.ts, budget.ts, profile.ts, index.ts
+│   ├── types/              # Domain types, organized by entity
+│   │   ├── profile/        # profile.types.ts
+│   │   ├── budget/         # budget.types.ts
+│   │   ├── expense/        # expense.types.ts
+│   │   └── index.ts        # Barrel — always import from "@/lib/types"
+│   └── utils/              # currency.ts, dates.ts, calculations.ts, excel-import.ts
 ```
 
 ## Data Architecture
 
 - **Offline-first:** all reads/writes go to Dexie (IndexedDB) first. Supabase sync runs in the background when online.
 - **Auth is optional:** the app works fully without login. Signing into Supabase enables cross-device sync.
-- **Fixed expense auto-registration:** `lib/db/fixed-expenses.ts` seeds recurring expenses on app load when a new billing cycle starts.
-- **Smart alerts:** computed client-side in `useAlerts.ts` from current budget state — no backend required.
+- **Fixed expense auto-registration:** `lib/db/fixed-expenses/fixed-expenses.ts` seeds recurring expenses on app load when a new billing cycle starts.
+- **Smart alerts:** computed client-side in `hooks/dashboard/useAlerts.ts` from current budget state — no backend required.
 - **Excel import:** handled entirely client-side via ExcelJS — no file upload to a server.
+- **Repository pattern:** `lib/repositories/` holds abstract interfaces; `lib/db/` holds Dexie implementations. Hooks consume repositories, not Dexie directly.
+
+## Import Conventions
+
+- Types: always import from `@/lib/types` (barrel), never from the subdirectory directly.
+- Design system primitives: import from `@/components/design-system`.
+- Hooks: import from their domain path, e.g. `@/lib/hooks/profile/useProfile`.
+- Repositories: hooks use the Dexie implementations in `@/lib/db/<entity>/<entity>.repository`.
 
 ## Core Domain Types
 
