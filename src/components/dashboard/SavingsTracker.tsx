@@ -1,5 +1,4 @@
 import { SegmentedBar } from "@/components/design-system/primitives/SegmentedBar";
-import { PercentagePill } from "@/components/design-system/primitives/PercentagePill";
 import { AmountText } from "@/components/design-system/primitives/AmountText";
 import { useCurrency } from "@/lib/context/currency.context";
 import type { SavingsState } from "@/lib/hooks/dashboard/useSavings";
@@ -34,10 +33,7 @@ export function SavingsTracker({ savings }: SavingsTrackerProps) {
         </span>
       </div>
 
-      <div className="flex items-center gap-2">
-        <SegmentedBar value={progressPercent} variant="positive" segments={24} className="flex-1" />
-        <PercentagePill value={progressPercent} />
-      </div>
+      <SegmentedBar value={progressPercent} variant="positive" />
 
       {!isOnTrack && shortfall > 0 && (
         <p className="text-xs text-muted-foreground">

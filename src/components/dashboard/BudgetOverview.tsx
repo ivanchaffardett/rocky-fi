@@ -51,7 +51,7 @@ export function BudgetOverview({ breakdown, onGoToBudget }: BudgetOverviewProps)
               <PercentagePill value={usagePercent} />
             </div>
 
-            <SegmentedBar value={usagePercent} segments={24} />
+            <SegmentedBar value={usagePercent} />
 
             <div className="flex items-baseline gap-1">
               <span className="text-sm font-medium text-foreground tabular-nums">

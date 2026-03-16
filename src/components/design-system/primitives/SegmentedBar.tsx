@@ -23,7 +23,7 @@ function autoVariant(value: number): "primary" | "positive" | "warning" | "negat
 
 export function SegmentedBar({
   value,
-  segments = 120,
+  segments = 40,
   variant,
   className = "",
 }: SegmentedBarProps) {
