@@ -57,7 +57,7 @@ export function TrendChart({ data, selectedBarIndex }: TrendChartProps) {
             tickFormatter={(v) => `${v === 0 ? "0" : (v / 1000).toFixed(0) + "k"}`}
           />
           <Tooltip
-            formatter={(value: number) => [format(value), "Spent"]}
+            formatter={(value) => [format(Number(value)), "Spent"]}
             labelFormatter={(label, payload) => payload?.[0]?.payload?.label ?? label}
             contentStyle={{
               borderRadius: "12px",

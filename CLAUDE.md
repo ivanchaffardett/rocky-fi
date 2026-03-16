@@ -12,6 +12,7 @@ A personal finance Progressive Web App (PWA) that helps users manage monthly bud
 | Local DB | Dexie.js (IndexedDB) |
 | Cloud / Auth | Supabase (optional — local-first, sync on sign-in) |
 | PWA | @ducanh2912/next-pwa (disabled in dev, service worker in prod) |
+| Icons | Lucide React |
 | Charts | Recharts |
 | Excel import | ExcelJS (replaced xlsx due to known CVEs) |
 | Package manager | npm |
@@ -45,12 +46,12 @@ src/
 ├── components/
 │   ├── ui/                 # shadcn/ui (auto-generated, do not edit manually)
 │   ├── design-system/      # Reusable primitives shared across features
-│   │   └── primitives/     # AmountText, ProgressBar, CategoryBadge, EmptyState
-│   ├── dashboard/          # BudgetOverview, SavingsTracker, SpendingChart, SmartAlerts
+│   │   └── primitives/     # AmountText, ProgressBar, SegmentedBar, PercentagePill, CategoryBadge, EmptyState
+│   ├── dashboard/          # BudgetOverview, SavingsTracker, SpendingChart, SmartAlerts, RecentTransactions, QuickActions
 │   ├── expenses/           # ExpenseForm (fast-input), ExpenseList
 │   ├── budget/             # CategoryCard, BudgetSetup
 │   ├── history/            # MonthSummary, TrendChart, CategoryBreakdownList
-│   └── shared/             # BottomNav, Header, OfflineBanner
+│   └── shared/             # BottomNav, Header, OfflineBanner, ThemeToggle, RockyLogo
 ├── lib/
 │   ├── db/                 # Dexie implementations, organized by entity
 │   │   ├── schema.ts       # Dexie db instance + table definitions (v2)
@@ -133,9 +134,10 @@ Both are working UI-first. Backend work (Supabase sync, Excel import, month-end 
 | 4 | Expense logging (fast-input UI) | Ariam | ✅ Done | `ariam/expenses-loggin` |
 | 5 | Dashboard (real-time overview + smart alerts) | Ariam | ✅ Done | `ariam/expenses-loggin` |
 | 6 | History & analytics (charts, month-over-month) | Ivan | ✅ Done | `ivan/history` |
-| 7 | Auth + Supabase cloud sync | Together | 🔲 Backend phase | — |
-| 8 | Excel import | Together | 🔲 Backend phase | — |
-| 9 | Month-end summary (auto-generated) | Together | 🔲 Backend phase | — |
+| 7 | UI styling pass (screen by screen) | Together | 🔄 In progress | `ivan/budget-categories` |
+| 8 | Auth + Supabase cloud sync | Together | 🔲 Backend phase | — |
+| 9 | Excel import | Together | 🔲 Backend phase | — |
+| 10 | Month-end summary (auto-generated) | Together | 🔲 Backend phase | — |
 
 ## Environment Variables
 
@@ -164,7 +166,29 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 | `text-warning` / `bg-warning-subtle` | Approaching budget limit |
 | `bg-destructive` | Destructive actions |
 
-- **Adding a theme toggle:** create a button that calls `useTheme()` from `next-themes` and sets `"light"` / `"dark"` / `"system"`.
+- **Theme toggle:** `ThemeToggle` component in `components/shared/` — uses `useTheme()` from `next-themes`, renders Sun/Moon Lucide icons.
+- **Additional tokens:** `--primary-subtle` (pastel lilac), `--accent-pop` (lime-green for insight banners) — both have light and dark variants.
+
+## UI & Design System
+
+- **Font:** Work Sans (Google Fonts) — configured via `next/font/google` with CSS variable `--font-work-sans`, mapped to Tailwind's `--font-sans` in the `@theme` block.
+- **Icons:** Lucide React for all UI icons. Emojis are only used in user-facing content (e.g. category icon picker in BudgetSetup).
+- **Design system primitives** (in `components/design-system/primitives/`):
+  - `AmountText` — currency display with variants (default, positive, negative, warning) and sizes (sm, md, lg, xl). The `xl` size splits whole dollars and cents with different styling.
+  - `SegmentedBar` — discrete vertical bars progress indicator with gradient opacity (light→dark). Auto-detects color variant from value. Configurable segments and height.
+  - `PercentagePill` — small rounded pill showing a percentage, color-coded by threshold.
+  - `CategoryBadge` — category icon in a rounded square container with pastel background color.
+  - `ProgressBar` — smooth fill bar (legacy, still used in some screens).
+  - `EmptyState` — centered placeholder with icon (ReactNode), title, description, optional CTA.
+- **Dashboard layout** (Home screen):
+  1. Header — greeting + cycle dates + ThemeToggle + RockyLogo
+  2. Hero "Your spent" section (no card wrapper) — `AmountText xl` + green percentage
+  3. Income/Expenses — two side-by-side pastel cards with Lucide icons
+  4. QuickActions — Payment, Withdraw, Investment buttons (no-op for now)
+  5. SmartAlerts — insight banners (lime-green for warnings, red for danger)
+  6. RecentTransactions — last 5 expenses with time-ago, each row on grey background
+  7. SavingsTracker — goal progress with SegmentedBar
+  8. Categories (BudgetOverview) — per-category cards with SegmentedBar + PercentagePill
 
 ## Key Decisions & Constraints
 

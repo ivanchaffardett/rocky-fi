@@ -11,16 +11,17 @@ export function CategoryBadge({
   icon,
   size = "md",
 }: CategoryBadgeProps) {
-  const dotSize = size === "sm" ? "w-2.5 h-2.5" : "w-3 h-3";
+  const boxSize = size === "sm" ? "w-8 h-8 text-sm" : "w-10 h-10 text-lg";
   const textSize = size === "sm" ? "text-xs" : "text-sm";
 
   return (
-    <span className="flex items-center gap-2 min-w-0">
+    <span className="flex items-center gap-2.5 min-w-0">
       <span
-        className={`${dotSize} rounded-full shrink-0`}
-        style={{ backgroundColor: color }}
-      />
-      {icon && <span className="text-base leading-none">{icon}</span>}
+        className={`${boxSize} rounded-xl shrink-0 flex items-center justify-center`}
+        style={{ backgroundColor: `${color}20` }}
+      >
+        {icon ?? <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />}
+      </span>
       <span className={`${textSize} font-medium text-foreground truncate`}>
         {name}
       </span>

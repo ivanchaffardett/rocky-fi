@@ -1,3 +1,4 @@
+import { AlertCircle, Lightbulb } from "lucide-react";
 import type { Alert } from "@/lib/hooks/dashboard/useAlerts";
 
 interface SmartAlertsProps {
@@ -9,30 +10,28 @@ export function SmartAlerts({ alerts }: SmartAlertsProps) {
 
   return (
     <div className="space-y-2">
-      <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-        Alerts
-      </h2>
       {alerts.map((alert) => (
         <div
           key={alert.id}
-          className={`rounded-2xl px-4 py-3 flex items-start gap-3 ${
+          className={`rounded-2xl px-4 py-3 flex items-center gap-3 ${
             alert.severity === "danger"
               ? "bg-negative-subtle"
-              : "bg-warning-subtle"
+              : "bg-accent-pop"
           }`}
         >
-          <span className="text-base leading-none mt-0.5">
-            {alert.severity === "danger" ? "🔴" : "🟡"}
+          <span className="shrink-0">
+            {alert.severity === "danger"
+              ? <AlertCircle size={20} className="text-negative" />
+              : <Lightbulb size={20} className="text-foreground" />
+            }
           </span>
-          <div>
-            <p
-              className={`text-sm font-medium ${
-                alert.severity === "danger" ? "text-negative" : "text-warning"
-              }`}
-            >
+          <div className="min-w-0">
+            <p className={`text-sm font-semibold ${
+              alert.severity === "danger" ? "text-negative" : "text-foreground"
+            }`}>
               {alert.title}
             </p>
-            <p className="text-xs text-muted-foreground mt-0.5">{alert.message}</p>
+            <p className="text-xs text-muted-foreground mt-0.5 truncate">{alert.message}</p>
           </div>
         </div>
       ))}

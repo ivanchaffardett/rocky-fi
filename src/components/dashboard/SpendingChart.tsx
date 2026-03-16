@@ -53,8 +53,8 @@ export function SpendingChart({ breakdown }: SpendingChartProps) {
             ))}
           </Pie>
           <Tooltip
-            formatter={(value: number) =>
-              value.toLocaleString("en-US", { style: "currency", currency: "USD" })
+            formatter={(value) =>
+              Number(value).toLocaleString("en-US", { style: "currency", currency: "USD" })
             }
             contentStyle={{
               borderRadius: "12px",
