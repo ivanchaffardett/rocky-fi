@@ -1,65 +1,143 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useProfile } from "@/lib/hooks/profile/useProfile";
+import { useExpenses } from "@/lib/hooks/expense/useExpenses";
+import { useBudget } from "@/lib/hooks/budget/useBudget";
+import { useAlerts } from "@/lib/hooks/dashboard/useAlerts";
+import { useSavings } from "@/lib/hooks/dashboard/useSavings";
+import { seedFixedExpenses } from "@/lib/db/fixed-expenses/fixed-expenses";
+import { BottomNav } from "@/components/shared/BottomNav";
+import { RockyLogo } from "@/components/shared/RockyLogo";
+import { AmountText } from "@/components/design-system";
+import { BudgetOverview } from "@/components/dashboard/BudgetOverview";
+import { SavingsTracker } from "@/components/dashboard/SavingsTracker";
+import { SpendingChart } from "@/components/dashboard/SpendingChart";
+import { SmartAlerts } from "@/components/dashboard/SmartAlerts";
+import { getCategoryBreakdown, getTotalSpent, getSpendableIncome } from "@/lib/utils/calculations";
+import { getBillingCycleRange } from "@/lib/utils/dates";
+
+export default function HomePage() {
+  const router = useRouter();
+  const { profile, loading: profileLoading } = useProfile();
+  const { expenses } = useExpenses(profile?.billingCutoffDay);
+  const { categories } = useBudget();
+
+  useEffect(() => {
+    if (profile?.billingCutoffDay) {
+      seedFixedExpenses(profile.billingCutoffDay);
+    }
+  }, [profile?.billingCutoffDay]);
+
+  const breakdown = getCategoryBreakdown(categories, expenses);
+  const alerts = useAlerts(profile, categories, expenses);
+  const savings = useSavings(profile, expenses);
+
+  const totalSpent  = getTotalSpent(expenses);
+  const spendable   = profile ? getSpendableIncome(profile) : 0;
+  const remaining   = spendable - totalSpent;
+
+  const cycleLabel = profile?.billingCutoffDay
+    ? (() => {
+        const { start, end } = getBillingCycleRange(profile.billingCutoffDay);
+        const fmt = (d: Date) =>
+          d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        return `${fmt(start)} – ${fmt(end)}`;
+      })()
+    : null;
+
+  const greeting = (() => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good morning";
+    if (hour < 18) return "Good afternoon";
+    return "Good evening";
+  })();
+
+  if (profileLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <p className="text-muted-foreground text-sm">Loading…</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-background pb-24">
+      {/* Header */}
+      <header className="bg-card border-b border-border px-4 pt-8 pb-6 flex items-center gap-4">
+        <RockyLogo size={64} />
+        <div>
+          <p className="text-sm text-muted-foreground">{greeting}</p>
+          <h1 className="text-2xl font-semibold text-foreground mt-0.5">Rocky-Fi</h1>
+          {cycleLabel && (
+            <p className="text-xs text-muted-foreground mt-1">Cycle: {cycleLabel}</p>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+      </header>
+
+      <div className="px-4 py-6 space-y-6">
+        {!profile ? (
+          /* No profile — onboarding prompt */
+          <div className="bg-primary/10 rounded-2xl p-4">
+            <p className="text-sm font-medium text-primary">Set up your profile</p>
+            <p className="text-xs text-muted-foreground mt-0.5 mb-3">
+              Add your income and billing cycle to start tracking.
+            </p>
+            <button
+              type="button"
+              onClick={() => router.push("/settings")}
+              className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+            >
+              Go to Settings →
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Cycle totals */}
+            <div className="bg-card rounded-2xl p-4 shadow-sm">
+              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-4">
+                This cycle
+              </h2>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-xs text-muted-foreground">Spent</span>
+                  <AmountText amount={totalSpent} size="md" variant="negative" />
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-xs text-muted-foreground">Spendable</span>
+                  <AmountText amount={spendable} size="md" />
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-xs text-muted-foreground">Left</span>
+                  <AmountText
+                    amount={remaining}
+                    size="md"
+                    variant={remaining >= 0 ? "positive" : "negative"}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Smart alerts */}
+            <SmartAlerts alerts={alerts} />
+
+            {/* Savings tracker */}
+            {savings && <SavingsTracker savings={savings} />}
+
+            {/* Spending chart */}
+            <SpendingChart breakdown={breakdown} />
+
+            {/* Budget overview per category */}
+            <BudgetOverview
+              breakdown={breakdown}
+              onGoToBudget={() => router.push("/budget")}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          </>
+        )}
+      </div>
+
+      <BottomNav />
     </div>
   );
 }
