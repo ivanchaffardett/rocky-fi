@@ -49,7 +49,7 @@ src/
 │   ├── dashboard/          # BudgetOverview, SavingsTracker, SpendingChart, SmartAlerts
 │   ├── expenses/           # ExpenseForm (fast-input), ExpenseList
 │   ├── budget/             # CategoryCard, BudgetSetup
-│   ├── history/            # MonthSummary, TrendChart
+│   ├── history/            # MonthSummary, TrendChart, CategoryBreakdownList
 │   └── shared/             # BottomNav, Header, OfflineBanner
 ├── lib/
 │   ├── db/                 # Dexie implementations, organized by entity
@@ -69,6 +69,7 @@ src/
 │   │   ├── budget/         # useBudget.ts
 │   │   ├── expense/        # useExpenses.ts
 │   │   ├── income/         # useIncome.ts
+│   │   ├── history/        # useHistory.ts
 │   │   ├── dashboard/      # useAlerts.ts, useSavings.ts
 │   │   └── sync/           # useSync.ts
 │   ├── supabase/           # client.ts (browser), server.ts (SSR), sync.ts
@@ -131,7 +132,7 @@ Both are working UI-first. Backend work (Supabase sync, Excel import, month-end 
 | 3 | Budget categories + fixed expenses | Ivan | ✅ Done | — |
 | 4 | Expense logging (fast-input UI) | Ariam | ✅ Done | `ariam/expenses-loggin` |
 | 5 | Dashboard (real-time overview + smart alerts) | Ariam | ✅ Done | `ariam/expenses-loggin` |
-| 6 | History & analytics (charts, month-over-month) | Ivan | 🔲 Blocked by 3 & 4 | `ivan/history` |
+| 6 | History & analytics (charts, month-over-month) | Ivan | ✅ Done | `ivan/history` |
 | 7 | Auth + Supabase cloud sync | Together | 🔲 Backend phase | — |
 | 8 | Excel import | Together | 🔲 Backend phase | — |
 | 9 | Month-end summary (auto-generated) | Together | 🔲 Backend phase | — |

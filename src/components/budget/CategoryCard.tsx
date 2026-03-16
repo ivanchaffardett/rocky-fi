@@ -1,5 +1,5 @@
 import { CategoryBadge } from "@/components/design-system/primitives/CategoryBadge";
-import { formatCurrency } from "@/lib/utils/currency";
+import { useCurrency } from "@/lib/context/currency.context";
 import type { Category } from "@/lib/types";
 
 interface CategoryCardProps {
@@ -9,6 +9,7 @@ interface CategoryCardProps {
 }
 
 export function CategoryCard({ category, onEdit, onDelete }: CategoryCardProps) {
+  const { format } = useCurrency();
   return (
     <div className="bg-card rounded-2xl p-4 shadow-sm space-y-3">
       {/* Top row: badge + type pill */}
@@ -32,7 +33,7 @@ export function CategoryCard({ category, onEdit, onDelete }: CategoryCardProps) 
       {/* Limit row */}
       <div className="flex items-baseline gap-1.5">
         <span className="text-base font-semibold text-foreground">
-          {formatCurrency(category.limit)}
+          {format(category.limit)}
         </span>
         <span className="text-xs text-muted-foreground">/ cycle</span>
       </div>

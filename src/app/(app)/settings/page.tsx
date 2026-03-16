@@ -35,6 +35,7 @@ export default function SettingsPage() {
   const [savingsValue, setSavingsValue] = useState("");
   const [cutoffDay, setCutoffDay] = useState("1");
   const [currency, setCurrency] = useState<Currency>("USD");
+  const symbol = currency === "EUR" ? "€" : "$";
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
 
   function formatIncome(raw: string) {
@@ -152,7 +153,7 @@ export default function SettingsPage() {
           </p>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-              $
+              {symbol}
             </span>
             <input
               id="income"
@@ -182,7 +183,7 @@ export default function SettingsPage() {
             <span>Add additional income</span>
             {additionalTotal > 0 && !showAdditionalIncome && (
               <span className="ml-1 text-positive">
-                (+${additionalTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+                ({symbol}{additionalTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
               </span>
             )}
           </button>
@@ -200,7 +201,7 @@ export default function SettingsPage() {
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="text-sm font-medium text-positive">
-                          +${entry.amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          +{symbol}{entry.amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                         <button
                           type="button"
@@ -219,7 +220,7 @@ export default function SettingsPage() {
               {/* Add form */}
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">{symbol}</span>
                   <input
                     type="text"
                     inputMode="decimal"
@@ -292,7 +293,7 @@ export default function SettingsPage() {
           <div className="relative">
             {savingsType === "fixed" && (
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                $
+                {symbol}
               </span>
             )}
             <input
@@ -320,7 +321,7 @@ export default function SettingsPage() {
             parseInt(income, 10) > 0 &&
             parseFloat(savingsValue) > 0 && (
               <p className="text-xs text-positive">
-                ≈ $
+                ≈ {symbol}
                 {Math.round(
                   (parseInt(income, 10) * parseFloat(savingsValue)) / 100
                 ).toLocaleString("en-US")}{" "}

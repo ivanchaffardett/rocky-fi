@@ -52,3 +52,33 @@ export function isWithinBillingCycle(
   const date = new Date(dateISO);
   return date >= start && date <= end;
 }
+
+export interface BillingCycle {
+  start: Date;
+  end: Date;
+  label: string;      // "Feb 15 – Mar 14"
+  shortLabel: string; // "Feb 15"
+}
+
+/**
+ * Returns the last `count` billing cycles (including the current one),
+ * ordered most-recent first (index 0 = current cycle).
+ */
+export function getPastBillingCycles(cutoffDay: number, count: number): BillingCycle[] {
+  const cycles: BillingCycle[] = [];
+  let ref = new Date();
+  for (let i = 0; i < count; i++) {
+    const { start, end } = getBillingCycleRange(cutoffDay, ref);
+    const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    cycles.push({
+      start,
+      end,
+      label: `${fmt(start)} – ${fmt(end)}`,
+      shortLabel: fmt(start),
+    });
+    const prev = new Date(start);
+    prev.setDate(prev.getDate() - 1);
+    ref = prev;
+  }
+  return cycles;
+}
