@@ -2,16 +2,39 @@
 
 import { useState, useEffect } from "react";
 import { useProfile } from "@/lib/hooks/profile/useProfile";
-import type { SavingsGoalType } from "@/lib/types";
+import { useIncome } from "@/lib/hooks/income/useIncome";
+import type { SavingsGoalType, Currency } from "@/lib/types";
 
 export default function SettingsPage() {
   const { profile, loading, updateProfile } = useProfile();
+  const { incomes, total: additionalTotal, addIncome, removeIncome } = useIncome(profile?.billingCutoffDay);
+
+  const [showAdditionalIncome, setShowAdditionalIncome] = useState(false);
+  const [newIncomeAmount, setNewIncomeAmount] = useState("");
+  const [newIncomeAmountDisplay, setNewIncomeAmountDisplay] = useState("");
+  const [newIncomeDesc, setNewIncomeDesc] = useState("");
+
+  function formatAmount(raw: string) {
+    const num = parseFloat(raw);
+    if (isNaN(num)) return raw;
+    return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  async function handleAddIncome() {
+    const num = parseFloat(newIncomeAmount);
+    if (isNaN(num) || num <= 0 || !newIncomeDesc.trim()) return;
+    await addIncome(num, newIncomeDesc.trim());
+    setNewIncomeAmount("");
+    setNewIncomeAmountDisplay("");
+    setNewIncomeDesc("");
+  }
 
   const [income, setIncome] = useState(""); // raw numeric string used for math
   const [incomeDisplay, setIncomeDisplay] = useState(""); // formatted string shown in input
   const [savingsType, setSavingsType] = useState<SavingsGoalType>("percentage");
   const [savingsValue, setSavingsValue] = useState("");
   const [cutoffDay, setCutoffDay] = useState("1");
+  const [currency, setCurrency] = useState<Currency>("USD");
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
 
   function formatIncome(raw: string) {
@@ -29,6 +52,7 @@ export default function SettingsPage() {
       setSavingsType(profile.savingsGoalType);
       setSavingsValue(String(profile.savingsGoalValue));
       setCutoffDay(String(profile.billingCutoffDay));
+      setCurrency(profile.currency ?? "USD");
     }
   }, [profile]);
 
@@ -64,6 +88,7 @@ export default function SettingsPage() {
         savingsGoalType: savingsType,
         savingsGoalValue: savingsNum,
         billingCutoffDay: cutoffNum,
+        currency,
       });
       setStatus("saved");
       setTimeout(() => setStatus("idle"), 3000);
@@ -88,6 +113,32 @@ export default function SettingsPage() {
       </header>
 
       <form onSubmit={handleSubmit} className="px-4 py-6 space-y-6">
+        {/* Currency */}
+        <div className="bg-card rounded-2xl p-4 shadow-sm space-y-3">
+          <div>
+            <p className="text-sm font-medium text-foreground">Currency</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Used across all amounts in the app.
+            </p>
+          </div>
+          <div className="flex rounded-xl border border-border overflow-hidden">
+            {(["USD", "EUR"] as Currency[]).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCurrency(c)}
+                className={`flex-1 py-2 text-sm font-medium transition-colors ${
+                  currency === c
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                {c === "USD" ? "$ USD" : "€ EUR"}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Net Monthly Income */}
         <div className="bg-card rounded-2xl p-4 shadow-sm space-y-2">
           <label
@@ -120,6 +171,87 @@ export default function SettingsPage() {
               className="w-full pl-7 pr-3 py-2.5 border border-border rounded-xl text-sm bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
             />
           </div>
+
+          {/* Additional income toggle */}
+          <button
+            type="button"
+            onClick={() => setShowAdditionalIncome((v) => !v)}
+            className="flex items-center gap-1 text-xs text-primary font-medium pt-1"
+          >
+            <span>{showAdditionalIncome ? "−" : "+"}</span>
+            <span>Add additional income</span>
+            {additionalTotal > 0 && !showAdditionalIncome && (
+              <span className="ml-1 text-positive">
+                (+${additionalTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+              </span>
+            )}
+          </button>
+
+          {showAdditionalIncome && (
+            <div className="pt-1 space-y-3">
+              {/* Existing entries */}
+              {incomes.length > 0 && (
+                <div className="divide-y divide-border border border-border rounded-xl overflow-hidden">
+                  {incomes.map((entry) => (
+                    <div key={entry.id} className="flex items-center justify-between px-3 py-2.5">
+                      <div>
+                        <p className="text-sm text-foreground">{entry.description}</p>
+                        <p className="text-xs text-muted-foreground">{entry.date}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm font-medium text-positive">
+                          +${entry.amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeIncome(entry.id!)}
+                          className="text-muted-foreground hover:text-negative transition-colors text-lg leading-none"
+                          aria-label="Remove"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Add form */}
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">$</span>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={newIncomeAmountDisplay}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/[^0-9.]/g, "");
+                      setNewIncomeAmount(raw);
+                      setNewIncomeAmountDisplay(raw);
+                    }}
+                    onBlur={() => setNewIncomeAmountDisplay(formatAmount(newIncomeAmount))}
+                    onFocus={() => setNewIncomeAmountDisplay(newIncomeAmount)}
+                    placeholder="0.00"
+                    className="w-full pl-7 pr-3 py-2.5 border border-border rounded-xl text-sm bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={newIncomeDesc}
+                  onChange={(e) => setNewIncomeDesc(e.target.value)}
+                  placeholder="Description"
+                  className="flex-[2] px-3 py-2.5 border border-border rounded-xl text-sm bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddIncome}
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium px-4 rounded-xl text-sm transition-colors shrink-0"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Savings Goal */}
@@ -243,6 +375,7 @@ export default function SettingsPage() {
           Save profile
         </button>
       </form>
+
     </div>
   );
 }
