@@ -9,7 +9,6 @@ import { useAlerts } from "@/lib/hooks/dashboard/useAlerts";
 import { useSavings } from "@/lib/hooks/dashboard/useSavings";
 import { seedFixedExpenses } from "@/lib/db/fixed-expenses/fixed-expenses";
 import { BottomNav } from "@/components/shared/BottomNav";
-import { RockyLogo } from "@/components/shared/RockyLogo";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { AmountText } from "@/components/design-system";
 import { Wallet, ArrowDownLeft } from "lucide-react";
@@ -76,10 +75,7 @@ export default function HomePage() {
             <p className="text-xs text-muted-foreground mt-1">{cycleLabel}</p>
           )}
         </div>
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <RockyLogo size={48} />
-        </div>
+        <ThemeToggle />
       </header>
 
       <div className="px-5 py-4 space-y-5">
