@@ -53,19 +53,22 @@ src/
 │   └── shared/             # BottomNav, Header, OfflineBanner
 ├── lib/
 │   ├── db/                 # Dexie implementations, organized by entity
-│   │   ├── schema.ts       # Dexie db instance + table definitions
+│   │   ├── schema.ts       # Dexie db instance + table definitions (v2)
 │   │   ├── profile/        # profile.repository.ts
 │   │   ├── budget/         # budget.repository.ts
 │   │   ├── expense/        # expense.repository.ts
+│   │   ├── income/         # income.repository.ts
 │   │   └── fixed-expenses/ # fixed-expenses.ts (auto-seeds recurring expenses)
 │   ├── repositories/       # Abstract repository interfaces (no Dexie dependency)
 │   │   ├── profile/        # IProfileRepository
 │   │   ├── budget/         # IBudgetRepository
-│   │   └── expense/        # IExpenseRepository
+│   │   ├── expense/        # IExpenseRepository
+│   │   └── income/         # IIncomeRepository
 │   ├── hooks/              # React hooks, organized by domain
 │   │   ├── profile/        # useProfile.ts
 │   │   ├── budget/         # useBudget.ts
 │   │   ├── expense/        # useExpenses.ts
+│   │   ├── income/         # useIncome.ts
 │   │   ├── dashboard/      # useAlerts.ts, useSavings.ts
 │   │   └── sync/           # useSync.ts
 │   ├── supabase/           # client.ts (browser), server.ts (SSR), sync.ts
@@ -73,6 +76,7 @@ src/
 │   │   ├── profile/        # profile.types.ts
 │   │   ├── budget/         # budget.types.ts
 │   │   ├── expense/        # expense.types.ts
+│   │   ├── income/         # income.types.ts
 │   │   └── index.ts        # Barrel — always import from "@/lib/types"
 │   └── utils/              # currency.ts, dates.ts, calculations.ts, excel-import.ts
 ```
@@ -85,6 +89,8 @@ src/
 - **Smart alerts:** computed client-side in `hooks/dashboard/useAlerts.ts` from current budget state — no backend required.
 - **Excel import:** handled entirely client-side via ExcelJS — no file upload to a server.
 - **Repository pattern:** `lib/repositories/` holds abstract interfaces; `lib/db/` holds Dexie implementations. Hooks consume repositories, not Dexie directly.
+- **Additional income:** `Income` records track one-off earnings per billing cycle. UI lives inside the Net Monthly Income card in Settings. `useIncome(billingCutoffDay)` scopes queries to the current cycle automatically.
+- **DB versioning:** schema is at version 2 — always add new tables in a new `db.version(n).stores({...})` block, never mutate an existing version.
 
 ## Import Conventions
 
@@ -98,6 +104,7 @@ src/
 - `FinancialProfile` — net monthly income, savings goal (fixed amount or % of income), billing cutoff day
 - `Category` — name, type (`fixed` | `dynamic`), monthly spending limit, color, icon
 - `Expense` — categoryId, amount, description, date (ISO), type (`fixed` | `dynamic`), synced flag
+- `Income` — amount, description, date (ISO), synced flag — represents one-off additional earnings within a billing cycle (e.g. freelance, bonus)
 
 ## Team
 
