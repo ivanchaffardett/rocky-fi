@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useCurrency } from "@/lib/context/currency.context";
 import type { Category, CategoryType } from "@/lib/types";
 
 const PRESET_COLORS = [
@@ -33,6 +34,7 @@ interface BudgetSetupProps {
 }
 
 export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
+  const { symbol } = useCurrency();
   const [name, setName] = useState(initial?.name ?? "");
   const [type, setType] = useState<CategoryType>(initial?.type ?? "dynamic");
   const [limit, setLimit] = useState(initial?.limit ? String(initial.limit) : "");
@@ -151,7 +153,7 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
             </label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                $
+                {symbol}
               </span>
               <input
                 type="text"

@@ -1,4 +1,4 @@
-import { formatCurrency } from "@/lib/utils/currency";
+import { useCurrency } from "@/lib/context/currency.context";
 
 interface AmountTextProps {
   amount: number;
@@ -26,9 +26,10 @@ export function AmountText({
   size = "md",
   className = "",
 }: AmountTextProps) {
+  const { format } = useCurrency();
   return (
     <span className={`font-medium tabular-nums ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}>
-      {formatCurrency(amount)}
+      {format(amount)}
     </span>
   );
 }
