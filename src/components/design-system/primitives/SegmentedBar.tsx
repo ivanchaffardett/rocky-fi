@@ -9,7 +9,7 @@ interface SegmentedBarProps {
 }
 
 const VARIANT_CLASSES = {
-  primary: "bg-primary",
+  primary: "bg-[#03A9F4]",
   positive: "bg-positive",
   warning: "bg-warning",
   negative: "bg-negative",

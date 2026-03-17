@@ -16,8 +16,8 @@ export function QuickActions() {
           type="button"
           className="flex flex-col items-center gap-1.5 bg-muted rounded-lg py-3"
         >
-          <Icon size={20} className="text-muted-foreground" />
-          <span className="text-xs font-medium text-foreground">{label}</span>
+          <Icon size={24} className="text-muted-foreground" />
+          <span className="text-sm font-medium text-foreground">{label}</span>
         </button>
       ))}
     </div>

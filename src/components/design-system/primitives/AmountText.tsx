@@ -17,7 +17,7 @@ const variantClasses: Record<NonNullable<AmountTextProps["variant"]>, string> = 
 const sizeClasses: Record<string, string> = {
   sm: "text-sm",
   md: "text-base",
-  lg: "text-xl font-semibold",
+  lg: "text-2xl font-medium",
 };
 
 export function AmountText({

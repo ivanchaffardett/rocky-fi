@@ -96,12 +96,12 @@
   --positive: oklch(0.627 0.194 142.495);       /* green — income, savings, under budget */
   --positive-foreground: oklch(0.985 0 0);
   --positive-subtle: oklch(0.962 0.044 156.743); /* light green background */
-  --negative: oklch(0.577 0.245 27.325);         /* red — overspend, debt */
+  --negative: #bf2f76;                            /* pink-magenta — overspend, debt */
   --negative-foreground: oklch(0.985 0 0);
-  --negative-subtle: oklch(0.971 0.048 25.841);  /* light red background */
-  --warning: oklch(0.769 0.188 70.08);           /* amber — approaching limit */
+  --negative-subtle: oklch(0.95 0.04 350);        /* light pink background */
+  --warning: oklch(0.53 0.21 301.34);             /* purple — approaching limit */
   --warning-foreground: oklch(0.985 0 0);
-  --warning-subtle: oklch(0.973 0.051 95.455);   /* light amber background */
+  --warning-subtle: oklch(0.93 0.05 301.34);      /* light purple background */
   --primary-subtle: oklch(0.935 0.05 285);       /* pastel lilac background */
   --accent-pop: oklch(0.92 0.12 128);            /* lime-green for insight banners */
 }
@@ -143,12 +143,12 @@
   --positive: oklch(0.696 0.17 142.495);
   --positive-foreground: oklch(0.145 0 0);
   --positive-subtle: oklch(0.237 0.046 156.743);
-  --negative: oklch(0.704 0.191 22.216);
+  --negative: #d44090;                            /* lighter pink for dark bg */
   --negative-foreground: oklch(0.145 0 0);
-  --negative-subtle: oklch(0.237 0.048 25.841);
-  --warning: oklch(0.82 0.165 70.08);
-  --warning-foreground: oklch(0.145 0 0);
-  --warning-subtle: oklch(0.237 0.048 95.455);
+  --negative-subtle: oklch(0.25 0.06 350);
+  --warning: oklch(0.53 0.21 301.34);             /* purple — approaching limit */
+  --warning-foreground: oklch(0.985 0 0);
+  --warning-subtle: oklch(0.28 0.08 301.34);
   --primary-subtle: oklch(0.3 0.05 285);          /* dark pastel lilac */
   --accent-pop: oklch(0.45 0.12 128);             /* dark lime-green */
 }

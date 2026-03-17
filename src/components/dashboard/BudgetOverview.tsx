@@ -28,7 +28,7 @@ export function BudgetOverview({ breakdown, onGoToBudget }: BudgetOverviewProps)
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-foreground">Categories</h2>
+        <h2 className="text-lg font-semibold text-foreground">Categories</h2>
         <button
           type="button"
           onClick={onGoToBudget}
