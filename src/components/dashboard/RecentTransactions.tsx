@@ -2,8 +2,6 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { CategoryBadge } from "@/components/design-system/primitives/CategoryBadge";
-import { AmountText } from "@/components/design-system/primitives/AmountText";
 import type { Expense, Category } from "@/lib/types";
 
 interface RecentTransactionsProps {
@@ -44,7 +42,7 @@ export function RecentTransactions({ expenses, categories }: RecentTransactionsP
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-foreground">Recent Transactions</h2>
+        <h2 className="text-lg font-semibold text-foreground">Recent Transactions</h2>
         <button
           type="button"
           onClick={() => router.push("/expenses")}
@@ -63,17 +61,28 @@ export function RecentTransactions({ expenses, categories }: RecentTransactionsP
               className="flex items-center justify-between bg-muted rounded-2xl px-4 py-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <CategoryBadge
-                  name={cat?.name ?? "Unknown"}
-                  color={cat?.color}
-                  icon={cat?.icon}
-                  size="sm"
-                />
-                <span className="text-xs text-muted-foreground shrink-0">
-                  {timeAgo(expense.date)}
+                {/* Icon circle only */}
+                <span
+                  className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-base"
+                  style={{ backgroundColor: `${cat?.color ?? "#94a3b8"}20` }}
+                >
+                  {cat?.icon ?? (
+                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat?.color ?? "#94a3b8" }} />
+                  )}
                 </span>
+                {/* Name + time stacked */}
+                <div className="flex flex-col min-w-0">
+                  <span className="text-sm font-medium text-foreground truncate">
+                    {cat?.name ?? "Unknown"}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {timeAgo(expense.date)}
+                  </span>
+                </div>
               </div>
-              <AmountText amount={-expense.amount} size="sm" variant="negative" />
+              <span className="text-sm font-semibold text-foreground tabular-nums shrink-0">
+                -${expense.amount.toFixed(2)}
+              </span>
             </div>
           );
         })}

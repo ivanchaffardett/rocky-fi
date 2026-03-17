@@ -9,7 +9,7 @@ export function PercentagePill({ value, className = "" }: PercentagePillProps) {
       ? "bg-negative text-negative-foreground"
       : value >= 75
         ? "bg-warning text-warning-foreground"
-        : "bg-primary text-primary-foreground";
+        : "bg-[#03A9F4] text-white";
 
   return (
     <span
