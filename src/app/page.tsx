@@ -107,17 +107,25 @@ export default function HomePage() {
 
             {/* Income & Expenses side-by-side cards */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl p-4 flex flex-col gap-8" style={{ background: "linear-gradient(135deg, #d4bfff 0%, #9d7fee 100%)" }}>
+              <div
+                className="rounded-2xl p-4 flex flex-col gap-8
+                  bg-[linear-gradient(135deg,#d4bfff_0%,#9d7fee_100%)]
+                  dark:bg-[linear-gradient(135deg,#19aea0_0%,#052925_100%)]"
+              >
                 <div className="flex items-center gap-2">
-                  <Wallet size={18} className="text-foreground" />
-                  <p className="text-base font-medium text-foreground">Income</p>
+                  <Wallet size={18} className="text-[#2d2060] dark:text-white" />
+                  <p className="text-base font-medium text-[#2d2060] dark:text-white">Income</p>
                 </div>
                 <AmountText amount={spendable} size="lg" />
               </div>
-              <div className="rounded-2xl p-4 flex flex-col gap-8" style={{ background: "linear-gradient(135deg, #f5d9f7 0%, #cc8fd4 100%)" }}>
+              <div
+                className="rounded-2xl p-4 flex flex-col gap-8
+                  bg-[linear-gradient(135deg,#f5d9f7_0%,#cc8fd4_100%)]
+                  dark:bg-[linear-gradient(135deg,#9C27B0_0%,#2a2a68_100%)]"
+              >
                 <div className="flex items-center gap-2">
-                  <ArrowDownLeft size={18} className="text-foreground" />
-                  <p className="text-base font-medium text-foreground">Expenses</p>
+                  <ArrowDownLeft size={18} className="text-[#4a1060] dark:text-white" />
+                  <p className="text-base font-medium text-[#4a1060] dark:text-white">Expenses</p>
                 </div>
                 <AmountText amount={totalSpent} size="lg" />
               </div>
