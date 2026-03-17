@@ -190,6 +190,15 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
   7. SavingsTracker — goal progress with SegmentedBar
   8. Categories (BudgetOverview) — per-category cards with SegmentedBar + PercentagePill
 
+## Stretch Goals
+
+Nice-to-haves for after the core product is complete. Not in scope yet — collect here for future implementation.
+
+- **Quick Actions functionality** — wire up the three dashboard quick action buttons: (1) Quick Expense — fast-add expense bottom sheet inline on the dashboard without navigating away; (2) Add Income — log a one-off income entry for the cycle (Income table + useIncome hook already exist, just needs a quick-entry UI); (3) Import — trigger the Excel import flow from the dashboard.
+- **Dismissable alerts** — allow users to swipe away smart alerts (swipe gesture on touch screens). Consider persisting dismissed alert IDs in IndexedDB so they don't reappear until conditions change.
+- **Savings distribution** — let users allocate their monthly savings across named buckets (e.g. "Future apartment $100, Emergency fund $200"). Each bucket would have a name, target amount, and running total. UI could live inside or alongside the Savings goal card.
+- **Notifications / Reminders** — push or in-app reminders (e.g. log your expenses, approaching budget limit, billing cycle ending soon). Would leverage the PWA service worker for push notifications.
+
 ## Key Decisions & Constraints
 
 - Use `--webpack` flag always — never remove it from dev/build scripts.

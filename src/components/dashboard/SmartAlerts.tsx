@@ -1,12 +1,13 @@
-import { AlertCircle, Lightbulb } from "lucide-react";
+import { Angry, Annoyed } from "lucide-react";
 import type { Alert } from "@/lib/hooks/dashboard/useAlerts";
 
 interface SmartAlertsProps {
   alerts: Alert[];
 }
 
+const TITLE_COLOR = "rgb(50, 50, 50)";
 const DANGER_COLOR = "rgb(251, 32, 70)";
-const WARNING_BAR_COLOR = "oklch(0.75 0.25 134.03)";
+const WARNING_BAR_COLOR = "rgb(101, 204, 0)";
 
 export function SmartAlerts({ alerts }: SmartAlertsProps) {
   if (alerts.length === 0) return null;
@@ -21,26 +22,26 @@ export function SmartAlerts({ alerts }: SmartAlertsProps) {
           <div
             key={alert.id}
             className={`rounded-2xl overflow-hidden relative shadow-sm ${!isDanger ? "bg-accent-pop" : ""}`}
-            style={{ backgroundColor: isDanger ? "#fdf2f4" : undefined }}
+            style={{ backgroundColor: isDanger ? "#fdf2f4" : "#cdf49da3" }}
           >
-            {/* Left accent bar — 70% height, vertically centered */}
+            {/* Left accent bar — 60% height, vertically centered */}
             <div
               className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r-full"
-              style={{ backgroundColor: barColor, height: "70%" }}
+              style={{ backgroundColor: barColor, height: "60%" }}
             />
 
             {/* Content */}
             <div className="flex items-center gap-3 pl-5 pr-4 py-3">
               <span className="shrink-0">
                 {isDanger
-                  ? <AlertCircle size={20} style={{ color: DANGER_COLOR }} />
-                  : <Lightbulb size={20} className="text-foreground" />
+                  ? <Angry size={20} style={{ color: TITLE_COLOR }} />
+                  : <Annoyed size={20} style={{ color: TITLE_COLOR }} />
                 }
               </span>
               <div className="min-w-0">
                 <p
                   className="text-base font-semibold"
-                  style={{ color: isDanger ? DANGER_COLOR : undefined }}
+                  style={{ color: TITLE_COLOR }}
                 >
                   {alert.title}
                 </p>

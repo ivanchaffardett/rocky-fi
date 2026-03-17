@@ -2,7 +2,7 @@ import { useCurrency } from "@/lib/context/currency.context";
 
 interface AmountTextProps {
   amount: number;
-  variant?: "default" | "positive" | "negative" | "warning";
+  variant?: "default" | "positive" | "negative" | "warning" | "savings-behind";
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }
@@ -12,6 +12,7 @@ const variantClasses: Record<NonNullable<AmountTextProps["variant"]>, string> = 
   positive: "text-positive",
   negative: "text-negative",
   warning: "text-warning",
+  "savings-behind": "text-savings-behind",
 };
 
 const sizeClasses: Record<string, string> = {

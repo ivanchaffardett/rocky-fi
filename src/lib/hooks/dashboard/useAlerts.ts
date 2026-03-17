@@ -49,7 +49,7 @@ export function useAlerts(
 
     // Per-category alerts
     for (const item of breakdown) {
-      const name = `${item.category.icon ?? ""} ${item.category.name}`.trim();
+      const name = `${item.category.name}`.trim();
       const isFixed = item.category.type === "fixed";
 
       if (item.usagePercent > 100) {

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useCurrency } from "@/lib/context/currency.context";
+import { CATEGORY_ICONS } from "@/lib/utils/category-icons";
 import type { Category, CategoryType } from "@/lib/types";
 
 const PRESET_COLORS = [
@@ -11,11 +12,6 @@ const PRESET_COLORS = [
   "#3b82f6", // blue
   "#8b5cf6", // violet
   "#f43f5e", // rose
-];
-
-const PRESET_ICONS = [
-  "🏠", "🚗", "🛒", "🍔", "💊", "📱",
-  "🎬", "✈️", "👕", "💡", "🐾", "🎓",
 ];
 
 function formatLimit(raw: string) {
@@ -199,18 +195,18 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
               Icon <span className="normal-case text-muted-foreground">(optional)</span>
             </label>
             <div className="grid grid-cols-6 gap-2">
-              {PRESET_ICONS.map((emoji) => (
+              {CATEGORY_ICONS.map(({ name, Icon }) => (
                 <button
-                  key={emoji}
+                  key={name}
                   type="button"
-                  onClick={() => setIcon(icon === emoji ? "" : emoji)}
-                  className={`h-10 rounded-xl text-xl flex items-center justify-center transition-colors ${
-                    icon === emoji
+                  onClick={() => setIcon(icon === name ? "" : name)}
+                  className={`h-10 rounded-xl flex items-center justify-center transition-colors ${
+                    icon === name
                       ? "bg-primary/10 ring-1 ring-primary"
                       : "bg-muted hover:bg-muted/70"
                   }`}
                 >
-                  {emoji}
+                  <Icon size={18} className={icon === name ? "text-primary" : "text-muted-foreground"} />
                 </button>
               ))}
             </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatDateISO } from "@/lib/utils/dates";
+import { CategoryIcon } from "@/lib/utils/category-icons";
 import type { Category, Expense } from "@/lib/types";
 
 interface ExpenseFormProps {
@@ -94,11 +95,10 @@ export function ExpenseForm({ categories, onAdd, onCancel }: ExpenseFormProps) {
                         : "border-border bg-background text-foreground"
                     }`}
                   >
-                    {c.icon && <span>{c.icon}</span>}
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: c.color ?? "#94a3b8" }}
-                    />
+                    {c.icon
+                      ? <CategoryIcon name={c.icon} size={14} color={selected ? undefined : (c.color ?? "#94a3b8")} />
+                      : <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: c.color ?? "#94a3b8" }} />
+                    }
                     {c.name}
                   </button>
                 );
