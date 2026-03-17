@@ -24,7 +24,7 @@ export function BottomNav() {
     <nav className="fixed bottom-0 left-0 right-0 z-50 safe-area-pb">
       <div
         className="w-full rounded-t-[2.5rem] backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.15)]"
-        style={{ background: isDark ? "#2a2a2a" : "#3a3a3a" }}
+        style={{ background: isDark ? "#0c0d28" : "#414188" }}
       >
         <div className="flex items-center justify-around px-4 py-5 relative">
           {navItems.map((item) => {
