@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { CategoryIcon } from "@/lib/utils/category-icons";
 import type { Expense, Category } from "@/lib/types";
 
 interface RecentTransactionsProps {
@@ -66,9 +67,10 @@ export function RecentTransactions({ expenses, categories }: RecentTransactionsP
                   className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-base"
                   style={{ backgroundColor: `${cat?.color ?? "#94a3b8"}20` }}
                 >
-                  {cat?.icon ?? (
-                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat?.color ?? "#94a3b8" }} />
-                  )}
+                  {cat?.icon
+                    ? <CategoryIcon name={cat.icon} size={16} color={cat.color ?? "#94a3b8"} />
+                    : <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat?.color ?? "#94a3b8" }} />
+                  }
                 </span>
                 {/* Name + time stacked */}
                 <div className="flex flex-col min-w-0">

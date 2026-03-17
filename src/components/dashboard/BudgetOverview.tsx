@@ -1,10 +1,15 @@
+"use client";
+
+import { useState, useMemo } from "react";
 import { SegmentedBar } from "@/components/design-system/primitives/SegmentedBar";
 import { PercentagePill } from "@/components/design-system/primitives/PercentagePill";
 import { CategoryBadge } from "@/components/design-system/primitives/CategoryBadge";
 import { EmptyState } from "@/components/design-system/primitives/EmptyState";
 import { useCurrency } from "@/lib/context/currency.context";
-import { PiggyBank } from "lucide-react";
+import { PiggyBank, ChevronDown, ChevronUp } from "lucide-react";
 import type { CategorySpending } from "@/lib/utils/calculations";
+
+const COLLAPSED_COUNT = 3;
 
 interface BudgetOverviewProps {
   breakdown: CategorySpending[];
@@ -13,6 +18,18 @@ interface BudgetOverviewProps {
 
 export function BudgetOverview({ breakdown, onGoToBudget }: BudgetOverviewProps) {
   const { format } = useCurrency();
+  const [expanded, setExpanded] = useState(false);
+
+  const sorted = useMemo(
+    () => [...breakdown].sort((a, b) => {
+      if (a.category.type === b.category.type) return 0;
+      return a.category.type === "dynamic" ? -1 : 1;
+    }),
+    [breakdown]
+  );
+
+  const visible = expanded ? sorted : sorted.slice(0, COLLAPSED_COUNT);
+  const hasMore = sorted.length > COLLAPSED_COUNT;
 
   if (breakdown.length === 0) {
     return (
@@ -39,7 +56,7 @@ export function BudgetOverview({ breakdown, onGoToBudget }: BudgetOverviewProps)
       </div>
 
       <div className="space-y-3">
-        {breakdown.map(({ category, spent, limit, usagePercent, remaining }) => (
+        {visible.map(({ category, spent, limit, usagePercent, remaining }) => (
           <div key={category.id} className="bg-card rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <CategoryBadge
@@ -68,6 +85,20 @@ export function BudgetOverview({ breakdown, onGoToBudget }: BudgetOverviewProps)
           </div>
         ))}
       </div>
+
+      {hasMore && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-muted text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+        >
+          {expanded ? (
+            <><ChevronUp size={16} /> Show less</>
+          ) : (
+            <><ChevronDown size={16} /> Show {sorted.length - COLLAPSED_COUNT} more</>
+          )}
+        </button>
+      )}
     </div>
   );
 }

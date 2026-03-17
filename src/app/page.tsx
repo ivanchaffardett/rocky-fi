@@ -107,14 +107,14 @@ export default function HomePage() {
 
             {/* Income & Expenses side-by-side cards */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl p-4 flex flex-col gap-8" style={{ backgroundColor: "#C0A5F9" }}>
+              <div className="rounded-2xl p-4 flex flex-col gap-8" style={{ background: "linear-gradient(135deg, #d4bfff 0%, #9d7fee 100%)" }}>
                 <div className="flex items-center gap-2">
                   <Wallet size={18} className="text-foreground" />
                   <p className="text-base font-medium text-foreground">Income</p>
                 </div>
                 <AmountText amount={spendable} size="lg" />
               </div>
-              <div className="rounded-2xl p-4 flex flex-col gap-8" style={{ backgroundColor: "#E5C8E7" }}>
+              <div className="rounded-2xl p-4 flex flex-col gap-8" style={{ background: "linear-gradient(135deg, #f5d9f7 0%, #cc8fd4 100%)" }}>
                 <div className="flex items-center gap-2">
                   <ArrowDownLeft size={18} className="text-foreground" />
                   <p className="text-base font-medium text-foreground">Expenses</p>

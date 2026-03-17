@@ -6,9 +6,9 @@ import { useTheme } from "next-themes";
 import { Home, Receipt, Wallet, BarChart3, Settings } from "lucide-react";
 
 const navItems = [
-  { href: "/", label: "Home", icon: Home },
   { href: "/expenses", label: "Expenses", icon: Receipt },
   { href: "/budget", label: "Budget", icon: Wallet },
+  { href: "/", label: "Home", icon: Home },
   { href: "/history", label: "Statistic", icon: BarChart3 },
   { href: "/settings", label: "Setting", icon: Settings },
 ];
@@ -31,7 +31,7 @@ export function BottomNav() {
             const isActive =
               item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             const Icon = item.icon;
-            const isCenterButton = item.href === "/budget";
+            const isCenterButton = item.href === "/";
 
             if (isCenterButton) {
               return (

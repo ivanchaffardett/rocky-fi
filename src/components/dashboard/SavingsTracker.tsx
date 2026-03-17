@@ -19,7 +19,7 @@ export function SavingsTracker({ savings }: SavingsTrackerProps) {
           className={`text-xs font-medium rounded-full px-2.5 py-0.5 ${
             isOnTrack
               ? "bg-positive-subtle text-positive"
-              : "bg-warning-subtle text-warning"
+              : "bg-savings-behind-subtle text-savings-behind"
           }`}
         >
           {isOnTrack ? "On track" : "Behind"}
@@ -27,7 +27,7 @@ export function SavingsTracker({ savings }: SavingsTrackerProps) {
       </div>
 
       <div className="flex items-baseline gap-1.5">
-        <AmountText amount={actualSavings} size="lg" variant={isOnTrack ? "positive" : "warning"} />
+        <AmountText amount={actualSavings} size="lg" variant={isOnTrack ? "positive" : "savings-behind"} />
         <span className="text-xs text-muted-foreground">
           of {format(goalAmount)} goal
         </span>
@@ -38,7 +38,7 @@ export function SavingsTracker({ savings }: SavingsTrackerProps) {
       {!isOnTrack && shortfall > 0 && (
         <p className="text-xs text-muted-foreground">
           Spend{" "}
-          <span className="text-warning font-medium">{format(shortfall)}</span>{" "}
+          <span className="text-savings-behind font-medium">{format(shortfall)}</span>{" "}
           less to reach your goal this cycle.
         </p>
       )}
