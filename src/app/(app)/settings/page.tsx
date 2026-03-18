@@ -3,6 +3,14 @@
 import { useState, useEffect } from "react";
 import { useProfile } from "@/lib/hooks/profile/useProfile";
 import { useIncome } from "@/lib/hooks/income/useIncome";
+import {
+  Wallet,
+  PiggyBank,
+  CalendarDays,
+  Coins,
+  TrendingUp,
+  Trash2,
+} from "lucide-react";
 import type { SavingsGoalType, Currency } from "@/lib/types";
 
 export default function SettingsPage() {
@@ -29,8 +37,8 @@ export default function SettingsPage() {
     setNewIncomeDesc("");
   }
 
-  const [income, setIncome] = useState(""); // raw numeric string used for math
-  const [incomeDisplay, setIncomeDisplay] = useState(""); // formatted string shown in input
+  const [income, setIncome] = useState("");
+  const [incomeDisplay, setIncomeDisplay] = useState("");
   const [savingsType, setSavingsType] = useState<SavingsGoalType>("percentage");
   const [savingsValue, setSavingsValue] = useState("");
   const [cutoffDay, setCutoffDay] = useState("1");
@@ -44,7 +52,6 @@ export default function SettingsPage() {
     return num.toLocaleString("en-US");
   }
 
-  // Populate fields once profile loads
   useEffect(() => {
     if (profile) {
       const raw = String(profile.netMonthlyIncome);
@@ -66,13 +73,9 @@ export default function SettingsPage() {
     const cutoffNum = parseInt(cutoffDay, 10);
 
     if (
-      isNaN(incomeNum) ||
-      incomeNum <= 0 ||
-      isNaN(savingsNum) ||
-      savingsNum < 0 ||
-      isNaN(cutoffNum) ||
-      cutoffNum < 1 ||
-      cutoffNum > 28
+      isNaN(incomeNum) || incomeNum <= 0 ||
+      isNaN(savingsNum) || savingsNum < 0 ||
+      isNaN(cutoffNum) || cutoffNum < 1 || cutoffNum > 28
     ) {
       setStatus("error");
       return;
@@ -106,277 +109,312 @@ export default function SettingsPage() {
     );
   }
 
-  return (
-    <div className="bg-background pb-6">
-      <header className="bg-card border-b border-border px-4 py-4">
-        <h1 className="text-lg font-semibold text-foreground">Settings</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Financial profile</p>
-      </header>
+  const inputClass =
+    "w-full px-3 py-2.5 border border-border rounded-xl text-sm bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent";
 
-      <form onSubmit={handleSubmit} className="px-4 py-6 space-y-6">
-        {/* Currency */}
-        <div className="bg-card rounded-2xl p-4 shadow-sm space-y-3">
-          <div>
-            <p className="text-sm font-medium text-foreground">Currency</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Used across all amounts in the app.
-            </p>
-          </div>
-          <div className="flex rounded-xl border border-border overflow-hidden">
-            {(["USD", "EUR"] as Currency[]).map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setCurrency(c)}
-                className={`flex-1 py-2 text-sm font-medium transition-colors ${
-                  currency === c
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted"
-                }`}
-              >
-                {c === "USD" ? "$ USD" : "€ EUR"}
-              </button>
-            ))}
-          </div>
+  return (
+    <div className="bg-background pb-24 min-h-screen">
+
+      {/* Gradient header */}
+      <div
+        className="w-full
+          bg-[linear-gradient(160deg,#cdf49d_0%,#bac2e6_100%)]
+          dark:bg-[linear-gradient(160deg,#1a2e12_0%,#1e1d3a_100%)]"
+      >
+        {/* Top bar */}
+        <div className="flex items-center justify-between px-5 pt-12 pb-24">
+          <p className="text-xs font-semibold text-[#414188]/60 dark:text-[#cdf49d] uppercase tracking-wide">Rocky-Fi</p>
+          <p className="text-sm font-semibold text-[#414188] dark:text-white">Settings</p>
+        </div>
+      </div>
+
+      {/* White container — mascot + form */}
+      <div className="bg-background rounded-t-[3rem] -mt-6 relative z-10 shadow-[0_-8px_24px_rgba(0,0,0,0.10)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.4)] px-5 pt-8 pb-6 space-y-6">
+
+        {/* Mascot + name */}
+        <div className="flex flex-col items-center pb-2">
+          <svg viewBox="0 0 120 130" width="110" height="110" aria-hidden="true">
+            <ellipse cx="60" cy="124" rx="30" ry="6" fill="#00000015" />
+            <path
+              d="M 20 80 Q 18 45 60 30 Q 102 45 100 80 Q 100 115 80 118 Q 60 124 40 118 Q 20 115 20 80 Z"
+              fill="#bac2e6"
+            />
+            <ellipse cx="18" cy="72" rx="10" ry="13" fill="#cdf49d" />
+            <ellipse cx="102" cy="72" rx="10" ry="13" fill="#cdf49d" />
+            <ellipse cx="46" cy="72" rx="13" ry="15" fill="white" />
+            <ellipse cx="74" cy="72" rx="13" ry="15" fill="white" />
+            <circle cx="48" cy="74" r="7" fill="#414188" />
+            <circle cx="76" cy="74" r="7" fill="#414188" />
+            <circle cx="51" cy="71" r="2.5" fill="white" />
+            <circle cx="79" cy="71" r="2.5" fill="white" />
+            <path d="M 46 92 Q 60 104 74 92" stroke="#414188" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M 100 78 Q 112 65 108 55 Q 106 50 112 48" stroke="#bac2e6" strokeWidth="7" fill="none" strokeLinecap="round" />
+            <circle cx="112" cy="47" r="6" fill="#cdf49d" />
+          </svg>
+          <p className="text-xl font-bold text-foreground mt-2">Rocky-Fi User</p>
+          <p className="text-sm font-medium text-[#414188] dark:text-muted-foreground mt-1">Financial Profile</p>
         </div>
 
-        {/* Net Monthly Income */}
-        <div className="bg-card rounded-2xl p-4 shadow-sm space-y-2">
-          <label
-            htmlFor="income"
-            className="block text-sm font-medium text-foreground"
-          >
-            Net monthly income
-          </label>
-          <p className="text-xs text-muted-foreground">
-            Your take-home pay after taxes and deductions.
-          </p>
-          <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-              {symbol}
-            </span>
-            <input
-              id="income"
-              type="text"
-              inputMode="decimal"
-              value={incomeDisplay}
-              onChange={(e) => {
-                const raw = e.target.value.replace(/[^0-9]/g, "");
-                setIncome(raw);
-                setIncomeDisplay(raw);
-              }}
-              onBlur={() => setIncomeDisplay(formatIncome(income))}
-              onFocus={() => setIncomeDisplay(income)}
-              placeholder="0"
-              required
-              className="w-full pl-7 pr-3 py-2.5 border border-border rounded-xl text-sm bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-            />
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-6">
 
-          {/* Additional income toggle */}
-          <button
-            type="button"
-            onClick={() => setShowAdditionalIncome((v) => !v)}
-            className="flex items-center gap-1 text-xs text-primary font-medium pt-1"
-          >
-            <span>{showAdditionalIncome ? "−" : "+"}</span>
-            <span>Add additional income</span>
-            {additionalTotal > 0 && !showAdditionalIncome && (
-              <span className="ml-1 text-positive">
-                ({symbol}{additionalTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
-              </span>
-            )}
-          </button>
+          {/* Section: Your Finances */}
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 px-1">
+              Your Finances
+            </p>
 
-          {showAdditionalIncome && (
-            <div className="pt-1 space-y-3">
-              {/* Existing entries */}
-              {incomes.length > 0 && (
-                <div className="divide-y divide-border border border-border rounded-xl overflow-hidden">
-                  {incomes.map((entry) => (
-                    <div key={entry.id} className="flex items-center justify-between px-3 py-2.5">
-                      <div>
-                        <p className="text-sm text-foreground">{entry.description}</p>
-                        <p className="text-xs text-muted-foreground">{entry.date}</p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium text-positive">
-                          +{symbol}{entry.amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => removeIncome(entry.id!)}
-                          className="text-muted-foreground hover:text-negative transition-colors text-lg leading-none"
-                          aria-label="Remove"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    </div>
+            <div className="bg-card rounded-2xl shadow-sm overflow-hidden divide-y divide-border">
+
+              {/* Currency */}
+              <div className="px-4 py-4 space-y-3 bg-card">
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-[#414188]/10 dark:bg-[#9fabfc]/10 flex items-center justify-center shrink-0">
+                    <Coins size={18} className="text-[#414188] dark:text-[#9fabfc]" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Currency</p>
+                    <p className="text-xs text-muted-foreground">Used across all amounts in the app.</p>
+                  </div>
+                </div>
+                <div className="flex rounded-xl border border-border overflow-hidden">
+                  {(["USD", "EUR"] as Currency[]).map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCurrency(c)}
+                      className={`flex-1 py-2 text-sm font-medium transition-colors ${
+                        currency === c
+                          ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
+                          : "text-muted-foreground hover:bg-muted"
+                      }`}
+                    >
+                      {c === "USD" ? "$ USD" : "€ EUR"}
+                    </button>
                   ))}
                 </div>
-              )}
+              </div>
 
-              {/* Add form */}
-              <div className="flex gap-2">
-                <div className="relative flex-1">
+              {/* Net Monthly Income */}
+              <div className="px-4 py-4 space-y-3 bg-[#efeef3] dark:bg-[#9fabfc]/[0.06]">
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-[#414188]/10 dark:bg-[#9fabfc]/10 flex items-center justify-center shrink-0">
+                    <Wallet size={18} className="text-[#414188] dark:text-[#9fabfc]" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Net monthly income</p>
+                    <p className="text-xs text-muted-foreground">Your take-home pay after taxes.</p>
+                  </div>
+                </div>
+                <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">{symbol}</span>
                   <input
+                    id="income"
                     type="text"
                     inputMode="decimal"
-                    value={newIncomeAmountDisplay}
+                    value={incomeDisplay}
                     onChange={(e) => {
-                      const raw = e.target.value.replace(/[^0-9.]/g, "");
-                      setNewIncomeAmount(raw);
-                      setNewIncomeAmountDisplay(raw);
+                      const raw = e.target.value.replace(/[^0-9]/g, "");
+                      setIncome(raw);
+                      setIncomeDisplay(raw);
                     }}
-                    onBlur={() => setNewIncomeAmountDisplay(formatAmount(newIncomeAmount))}
-                    onFocus={() => setNewIncomeAmountDisplay(newIncomeAmount)}
-                    placeholder="0.00"
-                    className="w-full pl-7 pr-3 py-2.5 border border-border rounded-xl text-sm bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                    onBlur={() => setIncomeDisplay(formatIncome(income))}
+                    onFocus={() => setIncomeDisplay(income)}
+                    placeholder="0"
+                    required
+                    className={`${inputClass} pl-7`}
                   />
                 </div>
-                <input
-                  type="text"
-                  value={newIncomeDesc}
-                  onChange={(e) => setNewIncomeDesc(e.target.value)}
-                  placeholder="Description"
-                  className="flex-[2] px-3 py-2.5 border border-border rounded-xl text-sm bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                />
+
+                {/* Additional income */}
                 <button
                   type="button"
-                  onClick={handleAddIncome}
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium px-4 rounded-xl text-sm transition-colors shrink-0"
+                  onClick={() => setShowAdditionalIncome((v) => !v)}
+                  className="flex items-center gap-1.5 text-xs text-[#414188] dark:text-[#9fabfc] font-medium"
                 >
-                  Add
+                  <TrendingUp size={13} />
+                  <span>Additional income</span>
+                  {additionalTotal > 0 && !showAdditionalIncome && (
+                    <span className="ml-1 text-positive">
+                      (+{symbol}{additionalTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+                    </span>
+                  )}
                 </button>
+
+                {showAdditionalIncome && (
+                  <div className="space-y-3">
+                    {incomes.length > 0 && (
+                      <div className="divide-y divide-border border border-border rounded-xl overflow-hidden">
+                        {incomes.map((entry) => (
+                          <div key={entry.id} className="flex items-center justify-between px-3 py-2.5">
+                            <div>
+                              <p className="text-sm text-foreground">{entry.description}</p>
+                              <p className="text-xs text-muted-foreground">{entry.date}</p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="text-sm font-medium text-positive">
+                                +{symbol}{entry.amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => removeIncome(entry.id!)}
+                                className="text-muted-foreground hover:text-negative transition-colors"
+                                aria-label="Remove"
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">{symbol}</span>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={newIncomeAmountDisplay}
+                          onChange={(e) => {
+                            const raw = e.target.value.replace(/[^0-9.]/g, "");
+                            setNewIncomeAmount(raw);
+                            setNewIncomeAmountDisplay(raw);
+                          }}
+                          onBlur={() => setNewIncomeAmountDisplay(formatAmount(newIncomeAmount))}
+                          onFocus={() => setNewIncomeAmountDisplay(newIncomeAmount)}
+                          placeholder="0.00"
+                          className={`${inputClass} pl-7`}
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={newIncomeDesc}
+                        onChange={(e) => setNewIncomeDesc(e.target.value)}
+                        placeholder="Description"
+                        className={`flex-[2] ${inputClass}`}
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddIncome}
+                        className="bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e] font-medium px-4 rounded-xl text-sm transition-colors hover:opacity-90 shrink-0"
+                      >
+                        Add
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
+
+              {/* Savings Goal */}
+              <div className="px-4 py-4 space-y-3 bg-card">
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-[#414188]/10 dark:bg-[#9fabfc]/10 flex items-center justify-center shrink-0">
+                    <PiggyBank size={18} className="text-[#414188] dark:text-[#9fabfc]" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Savings goal</p>
+                    <p className="text-xs text-muted-foreground">How much to save each billing cycle.</p>
+                  </div>
+                </div>
+                <div className="flex rounded-xl border border-border overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setSavingsType("percentage")}
+                    className={`flex-1 py-2 text-sm font-medium transition-colors ${
+                      savingsType === "percentage"
+                        ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
+                        : "text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    Percentage
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSavingsType("fixed")}
+                    className={`flex-1 py-2 text-sm font-medium transition-colors ${
+                      savingsType === "fixed"
+                        ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
+                        : "text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    Fixed amount
+                  </button>
+                </div>
+                <div className="relative">
+                  {savingsType === "fixed" && (
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">{symbol}</span>
+                  )}
+                  <input
+                    type="number"
+                    min="0"
+                    max={savingsType === "percentage" ? 100 : undefined}
+                    step={savingsType === "percentage" ? "1" : "0.01"}
+                    value={savingsValue}
+                    onChange={(e) => setSavingsValue(e.target.value)}
+                    placeholder={savingsType === "percentage" ? "20" : "0.00"}
+                    required
+                    className={`${inputClass} ${savingsType === "fixed" ? "pl-7" : "pr-8"}`}
+                  />
+                  {savingsType === "percentage" && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">%</span>
+                  )}
+                </div>
+                {savingsType === "percentage" && parseInt(income, 10) > 0 && parseFloat(savingsValue) > 0 && (
+                  <p className="text-xs text-positive">
+                    ≈ {symbol}{Math.round((parseInt(income, 10) * parseFloat(savingsValue)) / 100).toLocaleString("en-US")} / month
+                  </p>
+                )}
+              </div>
+
+              {/* Billing Cycle */}
+              <div className="px-4 py-4 space-y-3 bg-[#efeef3] dark:bg-[#9fabfc]/[0.06]">
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-[#414188]/10 dark:bg-[#9fabfc]/10 flex items-center justify-center shrink-0">
+                    <CalendarDays size={18} className="text-[#414188] dark:text-[#9fabfc]" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Billing cycle start day</p>
+                    <p className="text-xs text-muted-foreground">Day of the month your cycle resets (1–28).</p>
+                  </div>
+                </div>
+                <input
+                  id="cutoff"
+                  type="number"
+                  min="1"
+                  max="28"
+                  step="1"
+                  value={cutoffDay}
+                  onChange={(e) => setCutoffDay(e.target.value)}
+                  required
+                  className={inputClass}
+                />
+              </div>
+
+            </div>
+          </div>
+
+          {/* Status feedback */}
+          {status === "saved" && (
+            <div className="bg-positive-subtle border border-positive/20 rounded-xl px-4 py-3">
+              <p className="text-sm text-positive font-medium">Profile saved.</p>
             </div>
           )}
-        </div>
-
-        {/* Savings Goal */}
-        <div className="bg-card rounded-2xl p-4 shadow-sm space-y-3">
-          <div>
-            <p className="text-sm font-medium text-foreground">Savings goal</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              How much you want to save each billing cycle.
-            </p>
-          </div>
-
-          {/* Toggle */}
-          <div className="flex rounded-xl border border-border overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setSavingsType("percentage")}
-              className={`flex-1 py-2 text-sm font-medium transition-colors ${
-                savingsType === "percentage"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              Percentage
-            </button>
-            <button
-              type="button"
-              onClick={() => setSavingsType("fixed")}
-              className={`flex-1 py-2 text-sm font-medium transition-colors ${
-                savingsType === "fixed"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              Fixed amount
-            </button>
-          </div>
-
-          <div className="relative">
-            {savingsType === "fixed" && (
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                {symbol}
-              </span>
-            )}
-            <input
-              type="number"
-              min="0"
-              max={savingsType === "percentage" ? 100 : undefined}
-              step={savingsType === "percentage" ? "1" : "0.01"}
-              value={savingsValue}
-              onChange={(e) => setSavingsValue(e.target.value)}
-              placeholder={savingsType === "percentage" ? "20" : "0.00"}
-              required
-              className={`w-full py-2.5 border border-border rounded-xl text-sm bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent ${
-                savingsType === "fixed" ? "pl-7 pr-3" : "pl-3 pr-8"
-              }`}
-            />
-            {savingsType === "percentage" && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                %
-              </span>
-            )}
-          </div>
-
-          {/* Live savings preview */}
-          {savingsType === "percentage" &&
-            parseInt(income, 10) > 0 &&
-            parseFloat(savingsValue) > 0 && (
-              <p className="text-xs text-positive">
-                ≈ {symbol}
-                {Math.round(
-                  (parseInt(income, 10) * parseFloat(savingsValue)) / 100
-                ).toLocaleString("en-US")}{" "}
-                / month
+          {status === "error" && (
+            <div className="bg-negative-subtle border border-negative/20 rounded-xl px-4 py-3">
+              <p className="text-sm text-negative">
+                Please check your values. Income must be positive, cutoff day 1–28, and percentage savings 0–100.
               </p>
-            )}
-        </div>
+            </div>
+          )}
 
-        {/* Billing Cutoff Day */}
-        <div className="bg-card rounded-2xl p-4 shadow-sm space-y-2">
-          <label
-            htmlFor="cutoff"
-            className="block text-sm font-medium text-foreground"
+          <button
+            type="submit"
+            className="w-full bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e] hover:opacity-90 active:opacity-80 font-medium py-3 rounded-2xl transition-colors text-sm"
           >
-            Billing cycle start day
-          </label>
-          <p className="text-xs text-muted-foreground">
-            The day of the month your billing cycle resets (1–28).
-          </p>
-          <input
-            id="cutoff"
-            type="number"
-            min="1"
-            max="28"
-            step="1"
-            value={cutoffDay}
-            onChange={(e) => setCutoffDay(e.target.value)}
-            required
-            className="w-full px-3 py-2.5 border border-border rounded-xl text-sm bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-          />
-        </div>
+            Save profile
+          </button>
 
-        {/* Status feedback */}
-        {status === "saved" && (
-          <div className="bg-positive-subtle border border-positive/20 rounded-xl px-4 py-3">
-            <p className="text-sm text-positive font-medium">Profile saved.</p>
-          </div>
-        )}
-        {status === "error" && (
-          <div className="bg-negative-subtle border border-negative/20 rounded-xl px-4 py-3">
-            <p className="text-sm text-negative">
-              Please check your values. Income must be positive, cutoff day
-              1–28, and percentage savings must be between 0–100.
-            </p>
-          </div>
-        )}
-
-        <button
-          type="submit"
-          className="w-full bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground font-medium py-3 rounded-2xl transition-colors text-sm"
-        >
-          Save profile
-        </button>
-      </form>
-
+        </form>
+      </div>
     </div>
   );
 }
