@@ -21,7 +21,7 @@ export function BottomNav() {
   const isDark = resolvedTheme === "dark";
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 safe-area-pb">
+    <nav className="shrink-0 z-50" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div
         className="w-full rounded-t-[2.5rem] backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.15)]"
         style={{ background: isDark ? "#0c0d28" : "#414188" }}

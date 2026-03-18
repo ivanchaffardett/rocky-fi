@@ -35,7 +35,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="bg-background pb-6">
       <header className="bg-card border-b border-border px-4 py-4">
         <h1 className="text-lg font-semibold text-foreground">History</h1>
         <p className="text-sm text-muted-foreground mt-0.5">Month-over-month overview</p>

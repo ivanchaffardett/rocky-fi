@@ -107,7 +107,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="bg-background pb-6">
       <header className="bg-card border-b border-border px-4 py-4">
         <h1 className="text-lg font-semibold text-foreground">Settings</h1>
         <p className="text-sm text-muted-foreground mt-0.5">Financial profile</p>
