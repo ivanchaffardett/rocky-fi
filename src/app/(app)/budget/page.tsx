@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useBudget } from "@/lib/hooks/budget/useBudget";
 import { CategoryCard } from "@/components/budget/CategoryCard";
 import { BudgetSetup } from "@/components/budget/BudgetSetup";
+import { EmptyState } from "@/components/design-system/primitives/EmptyState";
+import { FolderOpen } from "lucide-react";
 import type { Category } from "@/lib/types";
 
 export default function BudgetPage() {
@@ -70,13 +72,11 @@ export default function BudgetPage() {
 
       <div className="px-4 py-6 space-y-8">
         {categories.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <p className="text-4xl mb-3">📂</p>
-            <p className="text-sm font-medium text-foreground">No categories yet</p>
-            <p className="text-xs text-muted-foreground mt-1 max-w-xs">
-              Add your first category to start tracking your budget.
-            </p>
-          </div>
+          <EmptyState
+            icon={<FolderOpen size={40} />}
+            title="No categories yet"
+            description="Add your first category to start tracking your budget."
+          />
         ) : (
           <>
             {fixedCategories.length > 0 && (

@@ -3,6 +3,7 @@
 import { CategoryBadge } from "@/components/design-system/primitives/CategoryBadge";
 import { AmountText } from "@/components/design-system/primitives/AmountText";
 import { EmptyState } from "@/components/design-system/primitives/EmptyState";
+import { Receipt } from "lucide-react";
 import type { Expense, Category } from "@/lib/types";
 
 interface ExpenseListProps {
@@ -41,7 +42,7 @@ export function ExpenseList({ expenses, categories, onDelete, onAddClick }: Expe
   if (expenses.length === 0) {
     return (
       <EmptyState
-        icon="🧾"
+        icon={<Receipt size={40} />}
         title="No expenses yet"
         description="Start tracking your spending by adding your first expense."
         action={{ label: "+ Add expense", onClick: onAddClick }}

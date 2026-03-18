@@ -76,7 +76,8 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
       />
 
       {/* Sheet */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-card rounded-t-2xl shadow-xl p-6 space-y-5">
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-card rounded-t-2xl shadow-xl flex flex-col" style={{ maxHeight: "85dvh" }}>
+        <div className="overflow-y-auto p-6 space-y-5 pb-28">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-foreground">
             {initial ? "Edit category" : "New category"}
@@ -219,6 +220,7 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
             {initial ? "Update category" : "Save category"}
           </button>
         </form>
+        </div>
       </div>
     </>
   );

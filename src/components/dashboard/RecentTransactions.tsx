@@ -82,7 +82,7 @@ export function RecentTransactions({ expenses, categories }: RecentTransactionsP
                   </span>
                 </div>
               </div>
-              <span className="text-sm font-semibold text-foreground tabular-nums shrink-0">
+              <span className="text-sm font-normal text-foreground tabular-nums shrink-0">
                 -${expense.amount.toFixed(2)}
               </span>
             </div>
