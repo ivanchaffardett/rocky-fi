@@ -118,7 +118,7 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
                 onClick={() => setType("dynamic")}
                 className={`flex-1 py-2 text-sm font-medium transition-colors ${
                   type === "dynamic"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
                     : "text-muted-foreground hover:bg-muted"
                 }`}
               >
@@ -129,7 +129,7 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
                 onClick={() => setType("fixed")}
                 className={`flex-1 py-2 text-sm font-medium transition-colors ${
                   type === "fixed"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
                     : "text-muted-foreground hover:bg-muted"
                 }`}
               >
@@ -175,7 +175,7 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
             <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
               Color
             </label>
-            <div className="flex gap-2">
+            <div className="flex justify-between">
               {PRESET_COLORS.map((c) => (
                 <button
                   key={c}
@@ -215,7 +215,7 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
 
           <button
             type="submit"
-            className="w-full bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground font-medium py-3 rounded-2xl transition-colors text-sm"
+            className="w-full bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e] hover:opacity-90 active:opacity-80 font-medium py-3 rounded-2xl transition-colors text-sm"
           >
             {initial ? "Update category" : "Save category"}
           </button>

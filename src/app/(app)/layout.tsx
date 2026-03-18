@@ -17,8 +17,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <CurrencyProvider currency={profile?.currency ?? "USD"}>
-      {children}
-      <BottomNav />
+      <div className="flex flex-col h-dvh overflow-hidden">
+        <div className="flex-1 overflow-y-auto">
+          {children}
+        </div>
+        <BottomNav />
+      </div>
     </CurrencyProvider>
   );
 }

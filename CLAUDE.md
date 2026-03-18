@@ -198,6 +198,7 @@ Nice-to-haves for after the core product is complete. Not in scope yet — colle
 - **Dismissable alerts** — allow users to swipe away smart alerts (swipe gesture on touch screens). Consider persisting dismissed alert IDs in IndexedDB so they don't reappear until conditions change.
 - **Savings distribution** — let users allocate their monthly savings across named buckets (e.g. "Future apartment $100, Emergency fund $200"). Each bucket would have a name, target amount, and running total. UI could live inside or alongside the Savings goal card.
 - **Notifications / Reminders** — push or in-app reminders (e.g. log your expenses, approaching budget limit, billing cycle ending soon). Would leverage the PWA service worker for push notifications.
+- **AI spending insights** — integrate an AI model (e.g. Claude API) to analyze the user's spending and saving patterns and surface personalized insights. Could manifest as a dedicated "Insights" section, a chat-style interface, or enriched smart alerts. Potential prompts: "You spend 40% more on dining out in weekends", "At this pace you won't hit your savings goal", "Your grocery budget has been under limit 3 cycles in a row."
 
 ## Key Decisions & Constraints
 

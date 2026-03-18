@@ -65,7 +65,8 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="flex flex-col h-dvh overflow-hidden bg-background">
+    <div className="flex-1 overflow-y-auto">
       {/* Header */}
       <header className="px-5 pt-10 pb-2 flex items-center justify-between">
         <div>
@@ -152,6 +153,7 @@ export default function HomePage() {
         )}
       </div>
 
+      </div>
       <BottomNav />
     </div>
   );

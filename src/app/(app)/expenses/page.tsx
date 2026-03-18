@@ -46,7 +46,7 @@ export default function ExpensesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="bg-background pb-6">
       {/* Header */}
       <header className="bg-card border-b border-border px-4 py-4 flex items-center justify-between">
         <div>
