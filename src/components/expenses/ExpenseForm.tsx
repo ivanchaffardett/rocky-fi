@@ -52,7 +52,6 @@ export function ExpenseForm({ categories, onAdd, onCancel }: ExpenseFormProps) {
         synced: false,
         createdAt: new Date().toISOString(),
       });
-      // Reset form
       setAmount("");
       setDescription("");
       setDate(today);
@@ -64,113 +63,124 @@ export function ExpenseForm({ categories, onAdd, onCancel }: ExpenseFormProps) {
   }
 
   const inputClass =
-    "w-full bg-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition";
+    "w-full px-3 py-2.5 border border-border rounded-xl text-sm bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent";
 
   return (
-    <div className="bg-card rounded-2xl p-4 shadow-sm">
-      <h2 className="text-sm font-semibold text-foreground mb-4">New expense</h2>
+    <>
+      {/* Backdrop */}
+      <div className="fixed inset-0 z-40 bg-foreground/30" onClick={onCancel} />
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        {/* Category */}
-        <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">
-            Category
-          </label>
-          {dynamicCategories.length === 0 ? (
-            <p className="text-xs text-muted-foreground bg-muted rounded-xl px-3 py-2.5">
-              No dynamic categories yet. Add one in Budget first.
-            </p>
-          ) : (
-            <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-none">
-              {dynamicCategories.map((c) => {
-                const selected = categoryId === c.id!.toString();
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setCategoryId(c.id!.toString())}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-full border text-sm whitespace-nowrap shrink-0 transition-colors ${
-                      selected
-                        ? "border-primary bg-primary/10 text-primary font-medium"
-                        : "border-border bg-background text-foreground"
-                    }`}
-                  >
-                    {c.icon
-                      ? <CategoryIcon name={c.icon} size={14} color={selected ? undefined : (c.color ?? "#94a3b8")} />
-                      : <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: c.color ?? "#94a3b8" }} />
-                    }
-                    {c.name}
-                  </button>
-                );
-              })}
+      {/* Sheet */}
+      <div
+        className="fixed bottom-0 left-0 right-0 z-50 bg-card rounded-t-2xl shadow-xl flex flex-col"
+        style={{ maxHeight: "85dvh" }}
+      >
+        <div className="overflow-y-auto p-6 space-y-5 pb-28">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-foreground">New expense</h2>
+            <button
+              type="button"
+              onClick={onCancel}
+              className="text-muted-foreground text-sm hover:text-foreground transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Category */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-[5px]">
+                Category
+              </label>
+              {dynamicCategories.length === 0 ? (
+                <p className="text-xs text-muted-foreground bg-muted rounded-xl px-3 py-2.5">
+                  No dynamic categories yet. Add one in Budget first.
+                </p>
+              ) : (
+                <div className="flex gap-2 overflow-x-auto pb-1 -mx-6 px-6 scrollbar-none">
+                  {dynamicCategories.map((c) => {
+                    const selected = categoryId === c.id!.toString();
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setCategoryId(c.id!.toString())}
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-full border text-sm whitespace-nowrap shrink-0 transition-colors ${
+                          selected
+                            ? "border-[#414188] dark:border-[#cdf49d] bg-[#414188]/10 dark:bg-[#cdf49d]/10 text-[#414188] dark:text-[#cdf49d] font-semibold"
+                            : "border-border bg-background text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        {c.icon
+                          ? <CategoryIcon name={c.icon} size={14} color={selected ? undefined : (c.color ?? "#94a3b8")} />
+                          : <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: c.color ?? "#94a3b8" }} />
+                        }
+                        {c.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        {/* Amount */}
-        <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">
-            Amount
-          </label>
-          <input
-            type="number"
-            min="0.01"
-            step="0.01"
-            placeholder="0.00"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className={inputClass}
-            inputMode="decimal"
-          />
-        </div>
+            {/* Amount */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-[5px]">
+                Amount
+              </label>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="0.00"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className={inputClass}
+                inputMode="decimal"
+              />
+            </div>
 
-        {/* Description */}
-        <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">
-            Description <span className="font-normal">(optional)</span>
-          </label>
-          <input
-            type="text"
-            placeholder="What was this for?"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className={inputClass}
-          />
-        </div>
+            {/* Description */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-[5px]">
+                Description <span className="normal-case">(optional)</span>
+              </label>
+              <input
+                type="text"
+                placeholder="What was this for?"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className={inputClass}
+              />
+            </div>
 
-        {/* Date */}
-        <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">
-            Date
-          </label>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className={inputClass}
-          />
-        </div>
+            {/* Date */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-[5px]">
+                Date
+              </label>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className={inputClass}
+              />
+            </div>
 
-        {error && <p className="text-xs text-negative">{error}</p>}
+            {error && <p className="text-xs text-negative">{error}</p>}
 
-        {/* Actions */}
-        <div className="flex gap-2 pt-1">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 bg-muted text-muted-foreground text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-muted/70 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting || dynamicCategories.length === 0}
-            className="flex-1 bg-primary text-primary-foreground text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-primary/90 active:bg-primary/80 transition-colors disabled:opacity-50"
-          >
-            {submitting ? "Saving…" : "Add expense"}
-          </button>
+            <button
+              type="submit"
+              disabled={submitting || dynamicCategories.length === 0}
+              className="w-full bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e] hover:opacity-90 active:opacity-80 font-medium py-3 rounded-2xl transition-colors text-sm disabled:opacity-50"
+            >
+              {submitting ? "Saving…" : "Add expense"}
+            </button>
+          </form>
         </div>
-      </form>
-    </div>
+      </div>
+    </>
   );
 }
