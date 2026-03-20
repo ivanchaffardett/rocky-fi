@@ -36,7 +36,7 @@ export function CategoryCard({ category, onEdit, onDelete }: CategoryCardProps) 
             className="text-muted-foreground hover:text-primary transition-colors"
             aria-label="Edit category"
           >
-            <Pencil size={15} />
+            <Pencil size={18} />
           </button>
           <button
             type="button"
@@ -44,7 +44,7 @@ export function CategoryCard({ category, onEdit, onDelete }: CategoryCardProps) 
             className="text-muted-foreground hover:text-negative transition-colors"
             aria-label="Delete category"
           >
-            <Trash2 size={15} />
+            <Trash2 size={18} />
           </button>
         </div>
       </div>

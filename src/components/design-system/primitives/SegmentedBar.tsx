@@ -52,7 +52,7 @@ export function SegmentedBar({
               isFilled ? VARIANT_CLASSES[resolved] : "bg-muted"
             }`}
             style={{
-              height: "50px",
+              height: "32px",
               opacity,
             }}
           />

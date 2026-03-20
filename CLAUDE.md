@@ -194,6 +194,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 
 Nice-to-haves for after the core product is complete. Not in scope yet — collect here for future implementation.
 
+- **Avatar customization in Settings** — the Settings page currently shows a default User icon in a gradient square. Nice-to-have: let the user pick or upload a profile avatar. Store the image as a base64 data URL in the `FinancialProfile` record (new optional `avatarUrl` field). UI: tap the avatar in `/settings` to open a file picker (`<input type="file" accept="image/*">`), crop/resize client-side to 128×128, and save. Falls back to the current gradient + User icon when no avatar is set.
 - **Quick Actions functionality** — wire up the three dashboard quick action buttons: (1) Quick Expense — fast-add expense bottom sheet inline on the dashboard without navigating away; (2) Add Income — log a one-off income entry for the cycle (Income table + useIncome hook already exist, just needs a quick-entry UI); (3) Import — trigger the Excel import flow from the dashboard.
 - **Dismissable alerts** — allow users to swipe away smart alerts (swipe gesture on touch screens). Consider persisting dismissed alert IDs in IndexedDB so they don't reappear until conditions change.
 - **Savings distribution** — let users allocate their monthly savings across named buckets (e.g. "Future apartment $100, Emergency fund $200"). Each bucket would have a name, target amount, and running total. UI could live inside or alongside the Savings goal card.

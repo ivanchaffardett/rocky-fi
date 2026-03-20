@@ -5,6 +5,7 @@ interface AmountTextProps {
   variant?: "default" | "positive" | "negative" | "warning" | "savings-behind";
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
+  centsClassName?: string;
 }
 
 const variantClasses: Record<NonNullable<AmountTextProps["variant"]>, string> = {
@@ -26,6 +27,7 @@ export function AmountText({
   variant = "default",
   size = "md",
   className = "",
+  centsClassName,
 }: AmountTextProps) {
   const { format } = useCurrency();
 
@@ -40,7 +42,7 @@ export function AmountText({
     return (
       <span className={`tabular-nums ${variantClasses[variant]} ${className}`}>
         <span className="text-5xl font-medium tracking-tight">{whole}</span>
-        <span className="text-3xl font-medium text-muted-foreground/50">{cents}</span>
+        <span className={`text-3xl font-medium ${centsClassName ?? "text-muted-foreground/50"}`}>{cents}</span>
       </span>
     );
   }
