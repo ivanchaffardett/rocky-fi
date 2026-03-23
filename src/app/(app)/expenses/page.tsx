@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useProfile } from "@/lib/hooks/profile/useProfile";
 import { useExpenses } from "@/lib/hooks/expense/useExpenses";
 import { useBudget } from "@/lib/hooks/budget/useBudget";
+import { useAccounts } from "@/lib/hooks/account/useAccounts";
 import { ExpenseForm } from "@/components/expenses/ExpenseForm";
 import { ExpenseList } from "@/components/expenses/ExpenseList";
 import { AmountText } from "@/components/design-system";
@@ -17,6 +18,7 @@ export default function ExpensesPage() {
   const { expenses, loading: expensesLoading, addExpense, removeExpense } = useExpenses(
     profile?.billingCutoffDay
   );
+  const { accounts, updateBalance } = useAccounts();
 
   const [showForm, setShowForm] = useState(false);
 
@@ -35,6 +37,13 @@ export default function ExpensesPage() {
 
   async function handleAdd(data: Omit<Expense, "id">) {
     await addExpense(data);
+    // Auto-decrement account balance when expense is linked to an account
+    if (data.accountId) {
+      const account = accounts.find((a) => a.id === data.accountId);
+      if (account) {
+        await updateBalance(account.id!, account.balance - data.amount);
+      }
+    }
     setShowForm(false);
   }
 
@@ -99,6 +108,7 @@ export default function ExpensesPage() {
         {showForm && (
           <ExpenseForm
             categories={categories}
+            accounts={accounts}
             onAdd={handleAdd}
             onCancel={() => setShowForm(false)}
           />
@@ -108,6 +118,7 @@ export default function ExpensesPage() {
         <ExpenseList
           expenses={expenses}
           categories={categories}
+          accounts={accounts}
           onDelete={removeExpense}
           onAddClick={() => setShowForm(true)}
         />

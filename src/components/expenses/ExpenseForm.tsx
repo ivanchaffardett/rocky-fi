@@ -3,15 +3,23 @@
 import { useState } from "react";
 import { formatDateISO } from "@/lib/utils/dates";
 import { CategoryIcon } from "@/lib/utils/category-icons";
-import type { Category, Expense } from "@/lib/types";
+import { Landmark, Banknote, CircleDollarSign } from "lucide-react";
+import type { Category, Expense, Account, ExpenseSource } from "@/lib/types";
+
+const accountTypeIcons: Record<Account["type"], typeof Landmark> = {
+  bank: Landmark,
+  cash: Banknote,
+  other: CircleDollarSign,
+};
 
 interface ExpenseFormProps {
   categories: Category[];
+  accounts?: Account[];
   onAdd: (data: Omit<Expense, "id">) => Promise<void>;
   onCancel: () => void;
 }
 
-export function ExpenseForm({ categories, onAdd, onCancel }: ExpenseFormProps) {
+export function ExpenseForm({ categories, accounts = [], onAdd, onCancel }: ExpenseFormProps) {
   const today = formatDateISO(new Date());
   const dynamicCategories = categories.filter((c) => c.type === "dynamic");
 
@@ -21,6 +29,8 @@ export function ExpenseForm({ categories, onAdd, onCancel }: ExpenseFormProps) {
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [date, setDate] = useState(today);
+  const [accountId, setAccountId] = useState<string>("none");
+  const [source, setSource] = useState<ExpenseSource>("to-spend");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -51,10 +61,13 @@ export function ExpenseForm({ categories, onAdd, onCancel }: ExpenseFormProps) {
         type: selectedCategory.type,
         synced: false,
         createdAt: new Date().toISOString(),
+        accountId: accountId !== "none" ? parseInt(accountId) : undefined,
+        source,
       });
       setAmount("");
       setDescription("");
       setDate(today);
+      setAccountId("none");
     } catch {
       setError("Failed to save expense. Please try again.");
     } finally {
@@ -168,6 +181,84 @@ export function ExpenseForm({ categories, onAdd, onCancel }: ExpenseFormProps) {
                 className={inputClass}
               />
             </div>
+
+            {/* Source */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-[5px]">
+                Source
+              </label>
+              <div className="flex rounded-xl border border-border overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setSource("to-spend")}
+                  className={`flex-1 py-2 text-sm font-medium transition-colors ${
+                    source === "to-spend"
+                      ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
+                      : "text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  To Spend
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSource("to-save")}
+                  className={`flex-1 py-2 text-sm font-medium transition-colors ${
+                    source === "to-save"
+                      ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
+                      : "text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  From Savings
+                </button>
+              </div>
+            </div>
+
+            {/* Paid from account (optional) */}
+            {accounts.length > 0 && (
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-[5px]">
+                  Paid from <span className="normal-case">(optional)</span>
+                </label>
+                <div className="flex gap-2 overflow-x-auto pb-1 -mx-6 px-6 scrollbar-none">
+                  {/* None chip */}
+                  <button
+                    type="button"
+                    onClick={() => setAccountId("none")}
+                    className={`flex items-center gap-1.5 px-3 py-2 rounded-full border text-sm whitespace-nowrap shrink-0 transition-colors ${
+                      accountId === "none"
+                        ? "border-[#414188] dark:border-[#cdf49d] bg-[#414188]/10 dark:bg-[#cdf49d]/10 text-[#414188] dark:text-[#cdf49d] font-semibold"
+                        : "border-border bg-background text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    None
+                  </button>
+                  {accounts.map((a) => {
+                    const selected = accountId === a.id!.toString();
+                    const Icon = accountTypeIcons[a.type];
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => setAccountId(a.id!.toString())}
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-full border text-sm whitespace-nowrap shrink-0 transition-colors ${
+                          selected
+                            ? "border-[#414188] dark:border-[#cdf49d] bg-[#414188]/10 dark:bg-[#cdf49d]/10 text-[#414188] dark:text-[#cdf49d] font-semibold"
+                            : "border-border bg-background text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        <Icon size={13} />
+                        {a.name}
+                      </button>
+                    );
+                  })}
+                </div>
+                {accountId !== "none" && (
+                  <p className="text-xs text-muted-foreground">
+                    Balance will be decremented automatically.
+                  </p>
+                )}
+              </div>
+            )}
 
             {error && <p className="text-xs text-negative">{error}</p>}
 

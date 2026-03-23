@@ -40,7 +40,13 @@ src/
 │   │   ├── expenses/       # Expense log + fast-add
 │   │   ├── budget/         # Categories + spending limits setup
 │   │   ├── history/        # Monthly comparisons + charts
-│   │   └── settings/       # Financial profile + Excel import
+│   │   └── settings/       # Profile tab + settings hub
+│   │       ├── page.tsx    # Profile screen (avatar, balance cards)
+│   │       ├── hub/        # Settings navigation menu
+│   │       ├── profile/    # Financial profile form
+│   │       ├── accounts/   # Account management (CRUD, balance updates)
+│   │       ├── allocation/ # Allocation & Savings (split setup + buckets)
+│   │       └── exchange-rates/ # Manual exchange rate management
 │   ├── api/auth/callback/  # Supabase OAuth callback
 │   └── api/sync/           # Cloud sync endpoint
 ├── components/
@@ -51,20 +57,30 @@ src/
 │   ├── expenses/           # ExpenseForm (fast-input), ExpenseList
 │   ├── budget/             # CategoryCard, BudgetSetup
 │   ├── history/            # MonthSummary, TrendChart, CategoryBreakdownList
+│   ├── accounts/           # AccountCard, AccountForm, BalanceUpdateSheet
+│   ├── savings/            # SavingsBucketCard, BucketForm
 │   └── shared/             # BottomNav, Header, OfflineBanner, ThemeToggle, RockyLogo
 ├── lib/
 │   ├── db/                 # Dexie implementations, organized by entity
-│   │   ├── schema.ts       # Dexie db instance + table definitions (v2)
+│   │   ├── schema.ts       # Dexie db instance + table definitions (v3)
 │   │   ├── profile/        # profile.repository.ts
 │   │   ├── budget/         # budget.repository.ts
 │   │   ├── expense/        # expense.repository.ts
 │   │   ├── income/         # income.repository.ts
+│   │   ├── account/        # account.repository.ts, account-history.repository.ts
+│   │   ├── allocation/     # allocation.repository.ts
+│   │   ├── savings-bucket/ # savings-bucket.repository.ts
+│   │   ├── exchange-rate/  # exchange-rate.repository.ts
 │   │   └── fixed-expenses/ # fixed-expenses.ts (auto-seeds recurring expenses)
 │   ├── repositories/       # Abstract repository interfaces (no Dexie dependency)
 │   │   ├── profile/        # IProfileRepository
 │   │   ├── budget/         # IBudgetRepository
 │   │   ├── expense/        # IExpenseRepository
-│   │   └── income/         # IIncomeRepository
+│   │   ├── income/         # IIncomeRepository
+│   │   ├── account/        # IAccountRepository, IAccountHistoryRepository
+│   │   ├── allocation/     # IAllocationRepository
+│   │   ├── savings-bucket/ # ISavingsBucketRepository
+│   │   └── exchange-rate/  # IExchangeRateRepository
 │   ├── hooks/              # React hooks, organized by domain
 │   │   ├── profile/        # useProfile.ts
 │   │   ├── budget/         # useBudget.ts
@@ -72,6 +88,10 @@ src/
 │   │   ├── income/         # useIncome.ts
 │   │   ├── history/        # useHistory.ts
 │   │   ├── dashboard/      # useAlerts.ts, useSavings.ts
+│   │   ├── account/        # useAccounts.ts
+│   │   ├── allocation/     # useAllocation.ts
+│   │   ├── savings-bucket/ # useSavingsBuckets.ts
+│   │   ├── exchange-rate/  # useExchangeRates.ts
 │   │   └── sync/           # useSync.ts
 │   ├── supabase/           # client.ts (browser), server.ts (SSR), sync.ts
 │   ├── types/              # Domain types, organized by entity
@@ -79,6 +99,10 @@ src/
 │   │   ├── budget/         # budget.types.ts
 │   │   ├── expense/        # expense.types.ts
 │   │   ├── income/         # income.types.ts
+│   │   ├── account/        # account.types.ts (Account, AccountHistory)
+│   │   ├── allocation/     # allocation.types.ts
+│   │   ├── savings-bucket/ # savings-bucket.types.ts
+│   │   ├── exchange-rate/  # exchange-rate.types.ts
 │   │   └── index.ts        # Barrel — always import from "@/lib/types"
 │   └── utils/              # currency.ts, dates.ts, calculations.ts, excel-import.ts
 ```
@@ -92,7 +116,9 @@ src/
 - **Excel import:** handled entirely client-side via ExcelJS — no file upload to a server.
 - **Repository pattern:** `lib/repositories/` holds abstract interfaces; `lib/db/` holds Dexie implementations. Hooks consume repositories, not Dexie directly.
 - **Additional income:** `Income` records track one-off earnings per billing cycle. UI lives inside the Net Monthly Income card in Settings. `useIncome(billingCutoffDay)` scopes queries to the current cycle automatically.
-- **DB versioning:** schema is at version 2 — always add new tables in a new `db.version(n).stores({...})` block, never mutate an existing version.
+- **DB versioning:** schema is at version 3 — always add new tables in a new `db.version(n).stores({...})` block, never mutate an existing version.
+- **Accounts & allocation:** `Account` records store bank/cash balances (cycle-independent, manually updated). `Allocation` splits total balance across accounts into "To Save" and "To Spend" (fixed amount or percentage). `SavingsBucket` subdivides the "To Save" pool into named buckets. `ExchangeRate` stores manual currency conversion rates.
+- **Expense sourcing:** each expense optionally links to an `Account` (auto-decrements balance) and has a `source` ("to-spend" or "to-save", defaults to "to-spend").
 
 ## Import Conventions
 
@@ -103,10 +129,15 @@ src/
 
 ## Core Domain Types
 
-- `FinancialProfile` — net monthly income, savings goal (fixed amount or % of income), billing cutoff day
+- `FinancialProfile` — name (optional), net monthly income, savings goal (fixed amount or % of income), billing cutoff day, currency
 - `Category` — name, type (`fixed` | `dynamic`), monthly spending limit, color, icon
-- `Expense` — categoryId, amount, description, date (ISO), type (`fixed` | `dynamic`), synced flag
+- `Expense` — categoryId, amount, description, date (ISO), type (`fixed` | `dynamic`), synced flag, accountId (optional), source (`"to-spend"` | `"to-save"`, optional, defaults to `"to-spend"`)
 - `Income` — amount, description, date (ISO), synced flag — represents one-off additional earnings within a billing cycle (e.g. freelance, bonus)
+- `Account` — name, type (`bank` | `cash` | `other`), balance, currency (string), updatedAt, synced flag
+- `AccountHistory` — accountId, balance, date — snapshot on each balance update
+- `Allocation` — toSaveAmount, toSpendAmount, mode (`percentage` | `fixed`), percentage (optional)
+- `SavingsBucket` — name, amount — named subdivision of the "To Save" pool
+- `ExchangeRate` — fromCurrency, toCurrency, rate, updatedAt — manually entered by user
 
 ## Team
 
@@ -134,10 +165,11 @@ Both are working UI-first. Backend work (Supabase sync, Excel import, month-end 
 | 4 | Expense logging (fast-input UI) | Ariam | ✅ Done | `ariam/expenses-loggin` |
 | 5 | Dashboard (real-time overview + smart alerts) | Ariam | ✅ Done | `ariam/expenses-loggin` |
 | 6 | History & analytics (charts, month-over-month) | Ivan | ✅ Done | `ivan/history` |
-| 7 | UI styling pass (screen by screen) | Together | 🔄 In progress | `ivan/budget-categories` |
-| 8 | Auth + Supabase cloud sync | Together | 🔲 Backend phase | — |
-| 9 | Excel import | Together | 🔲 Backend phase | — |
-| 10 | Month-end summary (auto-generated) | Together | 🔲 Backend phase | — |
+| 7 | UI styling pass (screen by screen) | Together | 🔄 In progress | `ivan/dashboard` |
+| 8 | Account management & savings allocation | Together | 🔄 In progress | `ivan/dashboard` |
+| 9 | Auth + Supabase cloud sync | Together | 🔲 Backend phase | — |
+| 10 | Excel import | Together | 🔲 Backend phase | — |
+| 11 | Month-end summary (auto-generated) | Together | 🔲 Backend phase | — |
 
 ## Environment Variables
 
@@ -189,6 +221,27 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
   6. RecentTransactions — last 5 expenses with time-ago, each row on grey background
   7. SavingsTracker — goal progress with SegmentedBar
   8. Categories (BudgetOverview) — per-category cards with SegmentedBar + PercentagePill
+
+## Profile Tab & Account Management
+
+The bottom nav "Settings" tab has been redesigned as a **"Profile" tab** (CircleUser icon):
+
+- **Profile screen** (`/settings`): Centered avatar circle with user initials, greeting with name, three hero cards (Total Balance across all accounts, To Spend remaining, Saved amount). Settings gear icon in top-right navigates to the settings hub.
+- **Settings hub** (`/settings/hub`): Full-page navigation menu with items:
+  - Financial Profile → `/settings/profile`
+  - Account Management → `/settings/accounts`
+  - Allocation & Savings → `/settings/allocation`
+  - Exchange Rates → `/settings/exchange-rates`
+
+### Account Management Concepts
+
+- **Accounts** are cycle-independent — balances accumulate and are manually updated anytime.
+- **Allocation** splits total balance (across all accounts, converted to primary currency) into "To Save" and "To Spend". Mode can be percentage or fixed amount. Auto-rebalances when expenses reduce "To Spend".
+- **Savings buckets** are named subdivisions of the "To Save" pool. No targets — just named amounts. Users can edit amounts to move money between buckets.
+- **Exchange rates** are manually entered per currency pair. Used to convert multi-currency account balances to the user's primary currency for totals.
+- **Expense sourcing**: when logging an expense, user optionally picks which account paid (auto-decrements balance + logs history) and whether the expense comes from "To Spend" (default) or "To Save".
+- **Coexistence**: `FinancialProfile.savingsGoalValue` is the monthly savings goal; "To Save" is the accumulated savings pool across months. Both coexist.
+- **Dashboard hero toggle**: switches between "Total Balance" (all accounts) and "To Spend" remaining.
 
 ## Stretch Goals
 

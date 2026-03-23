@@ -1,4 +1,5 @@
 export type ExpenseType = "fixed" | "dynamic";
+export type ExpenseSource = "to-spend" | "to-save";
 
 export interface Expense {
   id?: number;
@@ -9,4 +10,6 @@ export interface Expense {
   type: ExpenseType;
   synced?: boolean;
   createdAt?: string;
+  accountId?: number;
+  source?: ExpenseSource; // defaults to "to-spend"
 }
