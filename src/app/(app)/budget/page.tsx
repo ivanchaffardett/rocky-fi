@@ -9,11 +9,9 @@ import { BudgetSetup } from "@/components/budget/BudgetSetup";
 import { EmptyState } from "@/components/design-system/primitives/EmptyState";
 import { AmountText } from "@/components/design-system";
 import { SegmentedBar } from "@/components/design-system/primitives/SegmentedBar";
-import { FolderOpen, ChevronDown } from "lucide-react";
+import { FolderOpen } from "lucide-react";
 import { getTotalSpent } from "@/lib/utils/calculations";
 import type { Category } from "@/lib/types";
-
-type HeroMode = "spent" | "budget";
 
 export default function BudgetPage() {
   const { profile } = useProfile();
@@ -22,7 +20,6 @@ export default function BudgetPage() {
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState<Category | undefined>(undefined);
-  const [heroMode, setHeroMode] = useState<HeroMode>("spent");
 
   const fixedCategories = categories.filter((c) => c.type === "fixed");
   const dynamicCategories = categories.filter((c) => c.type === "dynamic");
@@ -30,10 +27,6 @@ export default function BudgetPage() {
   const totalSpent = getTotalSpent(expenses);
   const totalBudget = categories.reduce((sum, c) => sum + c.limit, 0);
   const budgetUsage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
-
-  function toggleHeroMode() {
-    setHeroMode((m) => (m === "spent" ? "budget" : "spent"));
-  }
 
   function openCreate() {
     setEditing(undefined);
@@ -87,23 +80,10 @@ export default function BudgetPage() {
       <div className="px-5 py-4 space-y-6">
         {/* Hero card */}
         <div className="bg-muted rounded-2xl p-5 space-y-2">
-          <button
-            type="button"
-            onClick={toggleHeroMode}
-            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mx-auto"
-          >
-            {heroMode === "spent" ? "Your spent" : "Your total budget"}
-            <ChevronDown
-              size={15}
-              className={`transition-transform duration-200 ${heroMode === "budget" ? "rotate-180" : ""}`}
-            />
-          </button>
+          <p className="text-sm text-muted-foreground text-center">Your total budget</p>
 
           <div className="flex justify-center">
-            <AmountText
-              amount={heroMode === "spent" ? totalSpent : totalBudget}
-              size="xl"
-            />
+            <AmountText amount={totalBudget} size="xl" />
           </div>
 
           <div className="space-y-2 pt-4">

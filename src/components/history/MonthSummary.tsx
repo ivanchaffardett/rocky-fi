@@ -11,21 +11,21 @@ export function MonthSummary({ totalSpent, actualSavings, savingsGoal }: MonthSu
 
   return (
     <div className="grid grid-cols-3 gap-3">
-      <div className="bg-card rounded-2xl p-3 shadow-sm space-y-1">
+      <div className="bg-muted rounded-2xl p-3 space-y-1">
         <p className="text-xs text-muted-foreground">Spent</p>
         <AmountText amount={totalSpent} size="sm" variant="negative" />
       </div>
 
-      <div className="bg-card rounded-2xl p-3 shadow-sm space-y-1">
+      <div className="bg-muted rounded-2xl p-3 space-y-1">
         <p className="text-xs text-muted-foreground">Saved</p>
         <AmountText
           amount={actualSavings}
           size="sm"
-          variant={isOnTrack ? "positive" : "warning"}
+          variant={isOnTrack ? "positive" : "savings-behind"}
         />
       </div>
 
-      <div className="bg-card rounded-2xl p-3 shadow-sm space-y-1">
+      <div className="bg-muted rounded-2xl p-3 space-y-1">
         <p className="text-xs text-muted-foreground">Goal</p>
         <AmountText amount={savingsGoal} size="sm" variant="default" />
       </div>

@@ -148,7 +148,7 @@ export function ExpenseList({ expenses, categories, onDelete, onAddClick }: Expe
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="flex items-baseline gap-0.5">
                           <span className="text-xs font-medium text-foreground">-</span>
-                          <AmountText amount={expense.amount} size="sm" variant="default" />
+                          <AmountText amount={expense.amount} size="sm" variant="default" className="!font-normal" />
                         </div>
                         {expense.type === "dynamic" && (
                           <button
