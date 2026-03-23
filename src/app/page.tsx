@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useProfile } from "@/lib/hooks/profile/useProfile";
 import { useExpenses } from "@/lib/hooks/expense/useExpenses";
 import { useBudget } from "@/lib/hooks/budget/useBudget";
+import { useAccounts } from "@/lib/hooks/account/useAccounts";
+import { useAllocation } from "@/lib/hooks/allocation/useAllocation";
+import { useExchangeRates } from "@/lib/hooks/exchange-rate/useExchangeRates";
 import { useAlerts } from "@/lib/hooks/dashboard/useAlerts";
 import { useSavings } from "@/lib/hooks/dashboard/useSavings";
 import { seedFixedExpenses } from "@/lib/db/fixed-expenses/fixed-expenses";
@@ -17,7 +20,13 @@ import { SavingsTracker } from "@/components/dashboard/SavingsTracker";
 import { SmartAlerts } from "@/components/dashboard/SmartAlerts";
 import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
 import { QuickActions } from "@/components/dashboard/QuickActions";
-import { getCategoryBreakdown, getTotalSpent, getSpendableIncome } from "@/lib/utils/calculations";
+import {
+  getCategoryBreakdown,
+  getTotalSpent,
+  getSpendableIncome,
+  computeAllocationAmounts,
+  getToSpendRemaining,
+} from "@/lib/utils/calculations";
 import { getBillingCycleRange } from "@/lib/utils/dates";
 
 export default function HomePage() {
@@ -25,6 +34,11 @@ export default function HomePage() {
   const { profile, loading: profileLoading } = useProfile();
   const { expenses } = useExpenses(profile?.billingCutoffDay);
   const { categories } = useBudget();
+  const { accounts } = useAccounts();
+  const { allocation } = useAllocation();
+  const { getTotalBalance } = useExchangeRates();
+
+  const [heroView, setHeroView] = useState<"spending" | "accounts">("spending");
 
   useEffect(() => {
     if (profile?.billingCutoffDay) {
@@ -39,6 +53,18 @@ export default function HomePage() {
   const totalSpent = getTotalSpent(expenses);
   const spendable = profile ? getSpendableIncome(profile) : 0;
 
+  const primaryCurrency = profile?.currency ?? "USD";
+  const totalBalance = getTotalBalance(accounts, primaryCurrency);
+
+  const alloc = allocation
+    ? computeAllocationAmounts(
+        totalBalance,
+        allocation.mode,
+        allocation.percentage,
+        allocation.toSaveAmount
+      )
+    : { toSave: 0, toSpend: totalBalance };
+  const toSpendRemaining = getToSpendRemaining(alloc.toSpend, expenses);
 
   const cycleLabel = profile?.billingCutoffDay
     ? (() => {
@@ -92,16 +118,58 @@ export default function HomePage() {
               onClick={() => router.push("/settings")}
               className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
             >
-              Go to Settings →
+              Go to Profile →
             </button>
           </div>
         ) : (
           <>
-            {/* Hero — Remaining */}
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">Your balance</p>
-              <AmountText amount={spendable - totalSpent} size="xl" />
-            </div>
+            {/* Hero toggle pill — only when accounts are set up */}
+            {accounts.length > 0 && (
+              <div className="flex rounded-xl border border-border overflow-hidden w-fit">
+                <button
+                  type="button"
+                  onClick={() => setHeroView("spending")}
+                  className={`px-4 py-1.5 text-xs font-medium transition-colors ${
+                    heroView === "spending"
+                      ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
+                      : "text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  Spending
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHeroView("accounts")}
+                  className={`px-4 py-1.5 text-xs font-medium transition-colors ${
+                    heroView === "accounts"
+                      ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
+                      : "text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  Accounts
+                </button>
+              </div>
+            )}
+
+            {/* Hero amount */}
+            {heroView === "spending" ? (
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Your balance</p>
+                <AmountText amount={spendable - totalSpent} size="xl" />
+              </div>
+            ) : (
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground mb-1">Total Balance</p>
+                <AmountText amount={totalBalance} size="xl" />
+                <p className="text-xs text-muted-foreground">
+                  To Spend:{" "}
+                  <span className="font-medium text-foreground">
+                    {primaryCurrency === "EUR" ? "€" : "$"}
+                    {toSpendRemaining.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </p>
+              </div>
+            )}
 
             {/* Income & Expenses side-by-side cards */}
             <div className="grid grid-cols-2 gap-3">
@@ -149,9 +217,8 @@ export default function HomePage() {
           </>
         )}
       </div>
-
-      </div>
-      <BottomNav />
+    </div>
+    <BottomNav />
     </div>
   );
 }

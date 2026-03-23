@@ -1,4 +1,11 @@
-import type { Expense, Category, FinancialProfile } from "@/lib/types";
+import type {
+  Expense,
+  Category,
+  FinancialProfile,
+  Account,
+  ExchangeRate,
+  AllocationMode,
+} from "@/lib/types";
 
 /** Total amount spent across a list of expenses */
 export function getTotalSpent(expenses: Expense[]): number {
@@ -63,4 +70,78 @@ export function getCategoryBreakdown(
       };
     })
     .sort((a, b) => b.usagePercent - a.usagePercent);
+}
+
+// ── Account & Allocation helpers ──────────────────────────────────
+
+/** Convert an amount using an exchange rate */
+export function convertCurrency(amount: number, rate: number): number {
+  return amount * rate;
+}
+
+/** Find the rate between two currencies (checks both directions) */
+export function findRate(
+  rates: ExchangeRate[],
+  from: string,
+  to: string
+): number | undefined {
+  if (from === to) return 1;
+  const direct = rates.find(
+    (r) => r.fromCurrency === from && r.toCurrency === to
+  );
+  if (direct) return direct.rate;
+  const reverse = rates.find(
+    (r) => r.fromCurrency === to && r.toCurrency === from
+  );
+  if (reverse && reverse.rate !== 0) return 1 / reverse.rate;
+  return undefined;
+}
+
+/** Total balance across all accounts converted to a primary currency */
+export function getTotalBalanceAcrossAccounts(
+  accounts: Account[],
+  rates: ExchangeRate[],
+  primaryCurrency: string
+): number {
+  return accounts.reduce((sum, a) => {
+    const rate = findRate(rates, a.currency, primaryCurrency);
+    return sum + (rate !== undefined ? a.balance * rate : a.balance);
+  }, 0);
+}
+
+/** Compute allocation amounts from total balance */
+export function computeAllocationAmounts(
+  totalBalance: number,
+  mode: AllocationMode,
+  percentage?: number,
+  fixedSaveAmount?: number
+): { toSave: number; toSpend: number } {
+  if (mode === "percentage" && percentage !== undefined) {
+    const toSave = Math.round((percentage / 100) * totalBalance * 100) / 100;
+    return { toSave, toSpend: totalBalance - toSave };
+  }
+  const toSave = fixedSaveAmount ?? 0;
+  return { toSave, toSpend: totalBalance - toSave };
+}
+
+/** Remaining "to spend" after expenses sourced from "to-spend" */
+export function getToSpendRemaining(
+  toSpendAmount: number,
+  expenses: Expense[]
+): number {
+  const spent = expenses
+    .filter((e) => !e.source || e.source === "to-spend")
+    .reduce((sum, e) => sum + e.amount, 0);
+  return toSpendAmount - spent;
+}
+
+/** Remaining "to save" after expenses sourced from "to-save" */
+export function getToSaveRemaining(
+  toSaveAmount: number,
+  expenses: Expense[]
+): number {
+  const spent = expenses
+    .filter((e) => e.source === "to-save")
+    .reduce((sum, e) => sum + e.amount, 0);
+  return toSaveAmount - spent;
 }

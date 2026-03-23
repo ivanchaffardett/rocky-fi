@@ -4,12 +4,13 @@ import { useState } from "react";
 import { AmountText } from "@/components/design-system/primitives/AmountText";
 import { EmptyState } from "@/components/design-system/primitives/EmptyState";
 import { CategoryIcon } from "@/lib/utils/category-icons";
-import { Receipt, Trash2, ChevronDown } from "lucide-react";
-import type { Expense, Category } from "@/lib/types";
+import { Receipt, Trash2, ChevronDown, PiggyBank, Landmark } from "lucide-react";
+import type { Expense, Category, Account } from "@/lib/types";
 
 interface ExpenseListProps {
   expenses: Expense[];
   categories: Category[];
+  accounts?: Account[];
   onDelete: (id: number) => void;
   onAddClick: () => void;
 }
@@ -39,7 +40,8 @@ function formatGroupDate(dateISO: string): string {
   });
 }
 
-export function ExpenseList({ expenses, categories, onDelete, onAddClick }: ExpenseListProps) {
+export function ExpenseList({ expenses, categories, accounts = [], onDelete, onAddClick }: ExpenseListProps) {
+  const accountMap = new Map(accounts.map((a) => [a.id, a]));
   const sorted = [...expenses].sort((a, b) => b.date.localeCompare(a.date));
   const grouped = groupByDate(sorted);
   const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
@@ -140,6 +142,23 @@ export function ExpenseList({ expenses, categories, onDelete, onAddClick }: Expe
                             <p className="text-xs text-muted-foreground mt-0.5 truncate">
                               {expense.description}
                             </p>
+                          )}
+                          {/* Source / account badges */}
+                          {(expense.source === "to-save" || expense.accountId) && (
+                            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                              {expense.source === "to-save" && (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-positive bg-positive/10 rounded-full px-1.5 py-0.5">
+                                  <PiggyBank size={10} />
+                                  Savings
+                                </span>
+                              )}
+                              {expense.accountId && accountMap.get(expense.accountId) && (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground bg-muted rounded-full px-1.5 py-0.5">
+                                  <Landmark size={10} />
+                                  {accountMap.get(expense.accountId)!.name}
+                                </span>
+                              )}
+                            </div>
                           )}
                         </div>
                       </div>

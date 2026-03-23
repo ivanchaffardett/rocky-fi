@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Receipt, Wallet, BarChart3, Settings } from "lucide-react";
+import { Home, Receipt, Wallet, BarChart3, CircleUser } from "lucide-react";
 
 const navItems = [
   { href: "/expenses", label: "Expenses", icon: Receipt },
   { href: "/budget", label: "Budget", icon: Wallet },
   { href: "/", label: "Home", icon: Home },
   { href: "/history", label: "Statistic", icon: BarChart3 },
-  { href: "/settings", label: "Setting", icon: Settings },
+  { href: "/settings", label: "Profile", icon: CircleUser },
 ];
 
 const GRADIENT = "linear-gradient(135deg, #ddff8b 0%, rgb(72, 159, 76) 100%)";
