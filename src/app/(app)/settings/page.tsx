@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useProfile } from "@/lib/hooks/profile/useProfile";
 import { useAccounts } from "@/lib/hooks/account/useAccounts";
 import { useAllocation } from "@/lib/hooks/allocation/useAllocation";
 import { useExchangeRates } from "@/lib/hooks/exchange-rate/useExchangeRates";
 import { useExpenses } from "@/lib/hooks/expense/useExpenses";
+import { useSync } from "@/lib/hooks/sync/useSync";
 import { AmountText } from "@/components/design-system";
-import { Settings, Wallet, PiggyBank, BadgeDollarSign, ChevronRight } from "lucide-react";
+import { Settings, Wallet, PiggyBank, BadgeDollarSign, ChevronRight, Cloud, LogOut, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   computeAllocationAmounts,
   getToSpendRemaining,
@@ -15,11 +18,13 @@ import {
 } from "@/lib/utils/calculations";
 
 export default function ProfilePage() {
+  const router = useRouter();
   const { profile, loading: profileLoading } = useProfile();
   const { accounts, loading: accountsLoading } = useAccounts();
   const { allocation, loading: allocationLoading } = useAllocation();
   const { getTotalBalance, loading: ratesLoading } = useExchangeRates();
   const { expenses } = useExpenses(profile?.billingCutoffDay);
+  const { user, isSyncing, lastSyncedAt, syncNow, signOut } = useSync();
 
   const loading = profileLoading || accountsLoading || allocationLoading || ratesLoading;
 
@@ -172,6 +177,70 @@ export default function ProfilePage() {
               )}
             </div>
           </div>
+        </div>
+
+        {/* Sync / Auth Section */}
+        <div className="border-t border-border pt-6 space-y-3">
+          {user ? (
+            <>
+              {/* Signed in state */}
+              <div className="space-y-3">
+                <div className="bg-muted rounded-lg p-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Cloud size={16} className="text-primary" />
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{user.email}</p>
+                        {lastSyncedAt && (
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            Last synced {new Date(lastSyncedAt).toLocaleTimeString()}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    {isSyncing && <RefreshCw size={16} className="text-primary animate-spin" />}
+                  </div>
+                </div>
+
+                <Button
+                  onClick={syncNow}
+                  disabled={isSyncing}
+                  className="w-full bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
+                  size="sm"
+                >
+                  {isSyncing ? "Syncing..." : "Sync Now"}
+                </Button>
+
+                <Button
+                  onClick={signOut}
+                  variant="outline"
+                  className="w-full"
+                  size="sm"
+                >
+                  <LogOut size={14} className="mr-2" />
+                  Sign Out
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Not signed in state */}
+              <div className="bg-accent-pop/10 rounded-lg p-3 mb-2">
+                <p className="text-sm font-medium text-foreground">Sync across devices</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Sign in to access your finances from anywhere
+                </p>
+              </div>
+              <Button
+                onClick={() => router.push("/login")}
+                className="w-full bg-primary text-primary-foreground hover:opacity-90"
+                size="sm"
+              >
+                <Cloud size={14} className="mr-2" />
+                Sign in with Google
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </div>
