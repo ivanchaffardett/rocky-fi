@@ -18,18 +18,15 @@ interface TrendChartProps {
   selectedBarIndex: number;
 }
 
-const COLOR_SELECTED = "#3b82f6";
-const COLOR_DEFAULT = "#94a3b8";
+const COLOR_SELECTED = "#c6a5ff";
+const COLOR_DEFAULT = "#d4d4d8";
 
 export function TrendChart({ data, selectedBarIndex }: TrendChartProps) {
   const { format } = useCurrency();
 
   if (data.every((d) => d.spent === 0)) {
     return (
-      <div className="bg-card rounded-2xl p-4 shadow-sm">
-        <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-4">
-          Spending trend
-        </h2>
+      <div className="bg-muted rounded-2xl p-4">
         <div className="flex items-center justify-center py-8">
           <p className="text-sm text-muted-foreground">No spending recorded yet.</p>
         </div>
@@ -38,10 +35,7 @@ export function TrendChart({ data, selectedBarIndex }: TrendChartProps) {
   }
 
   return (
-    <div className="bg-card rounded-2xl p-4 shadow-sm">
-      <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-4">
-        Spending trend
-      </h2>
+    <div className="bg-muted rounded-2xl p-4">
       <ResponsiveContainer width="100%" height={180}>
         <BarChart data={data} barSize={28} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
           <XAxis

@@ -113,23 +113,22 @@ export default function SettingsPage() {
     "w-full px-3 py-2.5 border border-border rounded-xl text-sm bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent";
 
   return (
-    <div className="bg-background pb-24 min-h-screen">
+    <div className="bg-background pb-6">
 
       {/* Gradient header */}
       <div
-        className="w-full
-          bg-[linear-gradient(160deg,#cdf49d_0%,#bac2e6_100%)]
-          dark:bg-[linear-gradient(160deg,#1a2e12_0%,#1e1d3a_100%)]"
+        className="bg-[linear-gradient(179deg,#cdf49d_0%,#ffffff_100%)] dark:bg-[linear-gradient(160deg,#1a2e12_0%,#1e1d3a_100%)]"
       >
-        {/* Top bar */}
-        <div className="flex items-center justify-between px-5 pt-12 pb-24">
-          <p className="text-xs font-semibold text-[#414188]/60 dark:text-[#cdf49d] uppercase tracking-wide">Rocky-Fi</p>
-          <p className="text-sm font-semibold text-[#414188] dark:text-white">Settings</p>
-        </div>
+        <header className="px-5 pt-10 pb-16 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-medium text-[#414188]/60 dark:text-[#cdf49d]">Rocky-Fi</p>
+            <h1 className="text-2xl font-bold text-[#414188] dark:text-white mt-0.5">Settings</h1>
+          </div>
+        </header>
       </div>
 
-      {/* White container — mascot + form */}
-      <div className="bg-background rounded-t-[3rem] -mt-6 relative z-10 shadow-[0_-8px_24px_rgba(0,0,0,0.10)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.4)] px-5 pt-8 pb-6 space-y-6">
+      {/* Content card overlapping gradient */}
+      <div className="bg-background rounded-t-[3rem] -mt-8 relative z-10 shadow-[0_-8px_24px_rgba(0,0,0,0.10)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.4)] px-5 pt-8 pb-6 space-y-6">
 
         {/* Mascot + name */}
         <div className="flex flex-col items-center pb-2">

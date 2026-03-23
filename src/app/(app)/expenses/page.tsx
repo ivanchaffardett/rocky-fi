@@ -47,8 +47,16 @@ export default function ExpensesPage() {
   }
 
   return (
-    <div className="bg-background pb-6 min-h-screen">
-      <div className="px-5 pt-10 pb-4">
+    <div className="bg-background pb-6">
+      {/* Header */}
+      <header className="px-5 pt-10 pb-2 flex items-center justify-between">
+        <div>
+          <p className="text-xs text-muted-foreground font-medium">Rocky-Fi</p>
+          <h1 className="text-2xl font-bold text-foreground mt-0.5">Expenses</h1>
+        </div>
+      </header>
+
+      <div className="px-5 pt-4 pb-4">
         {/* Hero card — todo dentro del gradiente */}
         <div
           className="rounded-2xl p-5
@@ -57,7 +65,7 @@ export default function ExpensesPage() {
         >
           {/* Top row: title + cycle pill */}
           <div className="flex items-center justify-between mb-4">
-            <p className="text-base font-semibold text-[#4a1060] dark:text-white">Total Spent</p>
+            <p className="text-base font-semibold text-[#4a1060] dark:text-white">Your spent</p>
             <span className="text-xs font-semibold bg-white/80 dark:bg-white/15 text-[#4a1060] dark:text-white px-2.5 py-1 rounded-full">
               {cycleLabel}
             </span>
@@ -85,6 +93,7 @@ export default function ExpensesPage() {
       </div>
 
       <div className="px-5 space-y-6">
+        <h2 className="text-lg font-semibold text-foreground">Transactions</h2>
 
         {/* Inline form */}
         {showForm && (

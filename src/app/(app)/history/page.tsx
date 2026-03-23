@@ -5,6 +5,8 @@ import { useHistory } from "@/lib/hooks/history/useHistory";
 import { MonthSummary } from "@/components/history/MonthSummary";
 import { TrendChart } from "@/components/history/TrendChart";
 import { CategoryBreakdownList } from "@/components/history/CategoryBreakdownList";
+import { AmountText } from "@/components/design-system";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function HistoryPage() {
   const { profile, loading: profileLoading } = useProfile();
@@ -36,42 +38,53 @@ export default function HistoryPage() {
 
   return (
     <div className="bg-background pb-6">
-      <header className="bg-card border-b border-border px-4 py-4">
-        <h1 className="text-lg font-semibold text-foreground">History</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Month-over-month overview</p>
+      <header className="px-5 pt-10 pb-2 flex items-center justify-between">
+        <div>
+          <p className="text-xs text-muted-foreground font-medium">Rocky-Fi</p>
+          <h1 className="text-2xl font-bold text-foreground mt-0.5">History</h1>
+        </div>
       </header>
 
-      <div className="px-4 py-6 space-y-6">
-        {/* Cycle navigator */}
-        <div className="flex items-center justify-between gap-2 bg-card rounded-2xl px-4 py-3 shadow-sm">
-          <button
-            type="button"
-            onClick={() => setSelectedIndex((i) => i + 1)}
-            disabled={isOldest}
-            className="text-primary disabled:text-muted-foreground disabled:cursor-not-allowed text-lg leading-none px-1"
-            aria-label="Previous cycle"
-          >
-            ←
-          </button>
+      <div className="px-5 py-4 space-y-6">
+        {/* Hero card */}
+        <div className="bg-muted rounded-2xl p-5 space-y-2">
+          {/* Cycle navigator */}
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setSelectedIndex((i) => i + 1)}
+              disabled={isOldest}
+              className="p-1.5 rounded-full text-foreground disabled:text-muted-foreground/40 disabled:cursor-not-allowed transition-colors hover:bg-background/50"
+              aria-label="Previous cycle"
+            >
+              <ChevronLeft size={20} />
+            </button>
 
-          <div className="text-center">
-            <p className="text-sm font-medium text-foreground">
-              {cycles[selectedIndex]?.label ?? "—"}
-            </p>
-            {isNewest && (
-              <p className="text-xs text-primary font-medium mt-0.5">Current cycle</p>
-            )}
+            <div className="text-center">
+              <p className="text-sm font-medium text-foreground">
+                {cycles[selectedIndex]?.label ?? "—"}
+              </p>
+              {isNewest && (
+                <p className="text-xs text-[#414188] dark:text-[#cdf49d] font-medium mt-0.5">Current cycle</p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSelectedIndex((i) => i - 1)}
+              disabled={isNewest}
+              className="p-1.5 rounded-full text-foreground disabled:text-muted-foreground/40 disabled:cursor-not-allowed transition-colors hover:bg-background/50"
+              aria-label="Next cycle"
+            >
+              <ChevronRight size={20} />
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setSelectedIndex((i) => i - 1)}
-            disabled={isNewest}
-            className="text-primary disabled:text-muted-foreground disabled:cursor-not-allowed text-lg leading-none px-1"
-            aria-label="Next cycle"
-          >
-            →
-          </button>
+          {/* Total spent */}
+          <p className="text-sm text-muted-foreground text-center">Total spent</p>
+          <div className="flex justify-center">
+            <AmountText amount={totalSpent} size="xl" />
+          </div>
         </div>
 
         {/* Stats */}
@@ -82,10 +95,16 @@ export default function HistoryPage() {
         />
 
         {/* Trend chart */}
-        <TrendChart data={trendData} selectedBarIndex={selectedBarIndex} />
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-foreground">Spending trend</h2>
+          <TrendChart data={trendData} selectedBarIndex={selectedBarIndex} />
+        </section>
 
         {/* Category breakdown */}
-        <CategoryBreakdownList breakdown={breakdown} />
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-foreground">Category breakdown</h2>
+          <CategoryBreakdownList breakdown={breakdown} />
+        </section>
       </div>
     </div>
   );

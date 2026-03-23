@@ -38,7 +38,7 @@ export default function HomePage() {
 
   const totalSpent = getTotalSpent(expenses);
   const spendable = profile ? getSpendableIncome(profile) : 0;
-  const budgetUsage = spendable > 0 ? (totalSpent / spendable) * 100 : 0;
+
 
   const cycleLabel = profile?.billingCutoffDay
     ? (() => {
@@ -97,13 +97,10 @@ export default function HomePage() {
           </div>
         ) : (
           <>
-            {/* Hero — Your spent (no card) */}
+            {/* Hero — Remaining */}
             <div>
-              <p className="text-sm text-muted-foreground mb-1">Your spent</p>
-              <AmountText amount={totalSpent} size="xl" />
-              <p className="text-sm font-semibold text-positive mt-1">
-                {Math.round(budgetUsage)}%
-              </p>
+              <p className="text-sm text-muted-foreground mb-1">Your balance</p>
+              <AmountText amount={spendable - totalSpent} size="xl" />
             </div>
 
             {/* Income & Expenses side-by-side cards */}

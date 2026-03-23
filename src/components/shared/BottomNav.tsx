@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTheme } from "next-themes";
 import { Home, Receipt, Wallet, BarChart3, Settings } from "lucide-react";
 
 const navItems = [
@@ -17,14 +16,11 @@ const GRADIENT = "linear-gradient(135deg, #ddff8b 0%, rgb(72, 159, 76) 100%)";
 
 export function BottomNav() {
   const pathname = usePathname();
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
 
   return (
     <nav className="shrink-0 z-50" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div
-        className="w-full rounded-t-[2.5rem] backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.15)]"
-        style={{ background: isDark ? "#0c0d28" : "#414188" }}
+        className="w-full rounded-t-[2.5rem] backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.15)] bg-[#414188] dark:bg-[#0c0d28]"
       >
         <div className="flex items-center justify-around px-4 py-5 relative">
           {navItems.map((item) => {
