@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-space-grotesk);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -47,6 +47,13 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-warning-subtle: var(--warning-subtle);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-accent-pop: var(--accent-pop);
+  --color-savings-behind: var(--savings-behind);
+  --color-savings-behind-subtle: var(--savings-behind-subtle);
+  --text-xs: 0.85rem;
+  --text-sm: 1rem;
+  --text-lg: 1.22rem;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -94,57 +101,65 @@
   --positive: oklch(0.627 0.194 142.495);       /* green — income, savings, under budget */
   --positive-foreground: oklch(0.985 0 0);
   --positive-subtle: oklch(0.962 0.044 156.743); /* light green background */
-  --negative: oklch(0.577 0.245 27.325);         /* red — overspend, debt */
+  --negative: #bf2f76;                            /* pink-magenta — overspend, debt */
   --negative-foreground: oklch(0.985 0 0);
-  --negative-subtle: oklch(0.971 0.048 25.841);  /* light red background */
-  --warning: oklch(0.769 0.188 70.08);           /* amber — approaching limit */
+  --negative-subtle: oklch(0.95 0.04 350);        /* light pink background */
+  --warning: oklch(0.82 0.17 81.38);              /* amber — approaching limit */
   --warning-foreground: oklch(0.985 0 0);
-  --warning-subtle: oklch(0.973 0.051 95.455);   /* light amber background */
+  --warning-subtle: oklch(0.93 0.05 301.34);      /* light purple background */
+  --primary-subtle: oklch(0.935 0.05 285);       /* pastel lilac background */
+  --accent-pop: oklch(0.92 0.12 128);            /* lime-green for insight banners */
+  --savings-behind: oklch(0.72 0.17 72);         /* amber — savings behind goal */
+  --savings-behind-subtle: oklch(0.96 0.06 72);  /* light amber background */
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  /* Primary stays blue in dark mode, slightly lighter for contrast */
-  --primary: oklch(0.707 0.165 259.815);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #1a1a3e;                          /* dark navy blue — replaces near-black */
+  --foreground: #e8eaf6;                          /* soft lavender-white text */
+  --card: #24245a;                                /* slightly lighter navy for card surfaces */
+  --card-foreground: #e8eaf6;
+  --popover: #24245a;
+  --popover-foreground: #e8eaf6;
+  /* Primary: purple middle — CTAs, active states, links */
+  --primary: #9fabfc;
+  --primary-foreground: #1a1a3e;
+  --secondary: #32327a;                           /* medium indigo for secondary surfaces */
+  --secondary-foreground: #e8eaf6;
+  --muted: #2a2a68;                               /* subtle surface — slightly lighter than card */
+  --muted-foreground: #bac2e6;                    /* purple light — secondary text */
+  --accent: #32327a;
+  --accent-foreground: #e8eaf6;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.707 0.165 259.815);
-  --chart-1: oklch(0.809 0.105 251.813);
-  --chart-2: oklch(0.623 0.214 259.815);
-  --chart-3: oklch(0.546 0.245 262.881);
-  --chart-4: oklch(0.488 0.243 264.376);
-  --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.707 0.165 259.815);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.707 0.165 259.815);
+  --border: rgba(186, 194, 230, 0.15);            /* purple light at low opacity */
+  --input: rgba(186, 194, 230, 0.12);
+  --ring: #9fabfc;
+  --chart-1: #bac2e6;                             /* purple light */
+  --chart-2: #9fabfc;                             /* purple middle */
+  --chart-3: #7a88f0;                             /* mid-range purple */
+  --chart-4: #5a66cc;                             /* deeper purple */
+  --chart-5: #414188;                             /* purple dark */
+  --sidebar: #24245a;
+  --sidebar-foreground: #e8eaf6;
+  --sidebar-primary: #9fabfc;
+  --sidebar-primary-foreground: #1a1a3e;
+  --sidebar-accent: #32327a;
+  --sidebar-accent-foreground: #e8eaf6;
+  --sidebar-border: rgba(186, 194, 230, 0.15);
+  --sidebar-ring: #9fabfc;
   /* Finance-specific semantic tokens — dark mode */
-  --positive: oklch(0.696 0.17 142.495);
-  --positive-foreground: oklch(0.145 0 0);
-  --positive-subtle: oklch(0.237 0.046 156.743);
-  --negative: oklch(0.704 0.191 22.216);
-  --negative-foreground: oklch(0.145 0 0);
-  --negative-subtle: oklch(0.237 0.048 25.841);
-  --warning: oklch(0.82 0.165 70.08);
-  --warning-foreground: oklch(0.145 0 0);
-  --warning-subtle: oklch(0.237 0.048 95.455);
+  --positive: oklch(0.696 0.17 142.495);          /* keep existing green */
+  --positive-foreground: #1a1a3e;
+  --positive-subtle: rgba(198, 205, 191, 0.18);   /* green light (#c6cdbf) as subtle bg */
+  --negative: #e97095;                            /* pink-red for progress bars + alerts */
+  --negative-foreground: #1a1a3e;
+  --negative-subtle: oklch(0.25 0.06 350);
+  --warning: #f4b455;                             /* amber — approaching limit */
+  --warning-foreground: #1a1a3e;
+  --warning-subtle: rgba(244, 180, 85, 0.18);     /* amber subtle bg */
+  --primary-subtle: rgba(159, 171, 252, 0.15);    /* purple middle at low opacity */
+  --accent-pop: oklch(0.55 0.13 128);             /* lime-green insight banners — adjusted for navy bg */
+  --savings-behind: oklch(0.78 0.15 72);          /* amber — savings behind goal (dark) */
+  --savings-behind-subtle: oklch(0.28 0.06 72);   /* dark amber background */
 }
 
 @layer base {
@@ -152,9 +167,6 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
+    @apply bg-background text-foreground font-sans;
   }
 }

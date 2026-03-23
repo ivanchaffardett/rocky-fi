@@ -10,19 +10,21 @@ export function useExpenses(cutoffDay?: number) {
   const [loading, setLoading] = useState(true);
 
   const loadExpenses = useCallback(async () => {
-    setLoading(true);
-    if (cutoffDay === undefined) {
-      const all = await expenseRepository.getAll();
-      setExpenses(all);
-    } else {
-      const { start, end } = getBillingCycleRange(cutoffDay);
-      const cycleExpenses = await expenseRepository.getByMonth(
-        formatDateISO(start),
-        formatDateISO(end)
-      );
-      setExpenses(cycleExpenses);
+    try {
+      if (cutoffDay === undefined) {
+        const all = await expenseRepository.getAll();
+        setExpenses(all);
+      } else {
+        const { start, end } = getBillingCycleRange(cutoffDay);
+        const cycleExpenses = await expenseRepository.getByMonth(
+          formatDateISO(start),
+          formatDateISO(end)
+        );
+        setExpenses(cycleExpenses);
+      }
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, [cutoffDay]);
 
   useEffect(() => {

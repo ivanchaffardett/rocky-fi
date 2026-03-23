@@ -1,8 +1,10 @@
 "use client";
 
-import { CategoryBadge } from "@/components/design-system/primitives/CategoryBadge";
+import { useState } from "react";
 import { AmountText } from "@/components/design-system/primitives/AmountText";
 import { EmptyState } from "@/components/design-system/primitives/EmptyState";
+import { CategoryIcon } from "@/lib/utils/category-icons";
+import { Receipt, Trash2, ChevronDown } from "lucide-react";
 import type { Expense, Category } from "@/lib/types";
 
 interface ExpenseListProps {
@@ -38,10 +40,19 @@ function formatGroupDate(dateISO: string): string {
 }
 
 export function ExpenseList({ expenses, categories, onDelete, onAddClick }: ExpenseListProps) {
+  const sorted = [...expenses].sort((a, b) => b.date.localeCompare(a.date));
+  const grouped = groupByDate(sorted);
+  const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+
+  // Most recent date expanded by default, rest collapsed
+  const [expandedDates, setExpandedDates] = useState<Set<string>>(
+    () => new Set(sortedDates.slice(0, 1))
+  );
+
   if (expenses.length === 0) {
     return (
       <EmptyState
-        icon="🧾"
+        icon={<Receipt size={40} />}
         title="No expenses yet"
         description="Start tracking your spending by adding your first expense."
         action={{ label: "+ Add expense", onClick: onAddClick }}
@@ -51,88 +62,111 @@ export function ExpenseList({ expenses, categories, onDelete, onAddClick }: Expe
 
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
-  // Sort by date descending, then group
-  const sorted = [...expenses].sort((a, b) => b.date.localeCompare(a.date));
-  const grouped = groupByDate(sorted);
-  const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+  function toggleDate(date: string) {
+    setExpandedDates((prev) => {
+      const next = new Set(prev);
+      if (next.has(date)) next.delete(date);
+      else next.add(date);
+      return next;
+    });
+  }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {sortedDates.map((date) => {
         const dayExpenses = grouped[date];
         const dayTotal = dayExpenses.reduce((sum, e) => sum + e.amount, 0);
+        const isExpanded = expandedDates.has(date);
 
         return (
-          <section key={date}>
-            {/* Date header */}
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                {formatGroupDate(date)}
-              </h3>
-              <AmountText amount={dayTotal} size="sm" variant="default" />
-            </div>
+          <div key={date} className="bg-card rounded-2xl shadow-sm overflow-hidden">
+            {/* Collapsible header */}
+            <button
+              type="button"
+              onClick={() => toggleDate(date)}
+              className="w-full flex items-center justify-between px-5 py-4 bg-[#414188]/[0.04] dark:bg-[#9fabfc]/[0.06] hover:bg-[#414188]/[0.08] dark:hover:bg-[#9fabfc]/[0.10] transition-colors"
+            >
+              <div className="flex items-center gap-2.5">
+                <h3 className="text-base font-semibold text-foreground">
+                  {formatGroupDate(date)}
+                </h3>
+                <span className="text-base font-semibold bg-[#414188]/10 dark:bg-[#9fabfc]/15 text-[#414188] dark:text-[#9fabfc] px-2 py-0.5 rounded-[5px]">
+                  {dayExpenses.length}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex items-baseline gap-0.5">
+                  <span className="text-xs font-medium text-foreground">-</span>
+                  <AmountText amount={dayTotal} size="sm" variant="default" />
+                </div>
+                <ChevronDown
+                  size={15}
+                  className={`text-muted-foreground transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+                />
+              </div>
+            </button>
 
             {/* Expense rows */}
-            <div className="space-y-2">
-              {dayExpenses.map((expense) => {
-                const category = categoryMap.get(expense.categoryId);
-                return (
-                  <div
-                    key={expense.id}
-                    className="bg-card rounded-2xl px-4 py-3 flex items-center gap-3 shadow-sm"
-                  >
-                    {/* Category */}
-                    <div className="flex-1 min-w-0">
-                      {category ? (
-                        <CategoryBadge
-                          name={category.name}
-                          color={category.color}
-                          icon={category.icon}
-                          size="sm"
-                        />
-                      ) : (
-                        <span className="text-xs text-muted-foreground">Unknown</span>
-                      )}
-                      {expense.description && (
-                        <p className="text-xs text-muted-foreground mt-0.5 truncate pl-5">
-                          {expense.description}
-                        </p>
-                      )}
-                    </div>
+            {isExpanded && (
+              <div className="border-t border-border divide-y divide-border">
+                {dayExpenses.map((expense) => {
+                  const category = categoryMap.get(expense.categoryId);
+                  const accentColor = category?.color ?? "#94a3b8";
 
-                    {/* Amount + delete */}
-                    <div className="flex items-center gap-3 shrink-0">
-                      <AmountText amount={expense.amount} size="sm" />
-                      {expense.type === "dynamic" && (
-                        <button
-                          type="button"
-                          onClick={() => onDelete(expense.id!)}
-                          className="text-muted-foreground hover:text-negative transition-colors p-1 -mr-1"
-                          aria-label="Delete expense"
+                  return (
+                    <div
+                      key={expense.id}
+                      className="px-4 py-3 flex items-center gap-3 border-l-[2px]"
+                      style={{ borderLeftColor: accentColor }}
+                    >
+                      {/* Category + description */}
+                      <div className="flex-1 min-w-0 flex items-start gap-2.5">
+                        {/* Icon box */}
+                        <span
+                          className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center mt-0.5"
+                          style={{ backgroundColor: `${category?.color ?? "#94a3b8"}20` }}
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
+                          {category?.icon
+                            ? <CategoryIcon name={category.icon} size={14} color={category?.color ?? "#94a3b8"} />
+                            : <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: category?.color ?? "#94a3b8" }} />
+                          }
+                        </span>
+                        {/* Text column */}
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate">
+                            {category?.name ?? "Unknown"}
+                          </p>
+                          {expense.description && (
+                            <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                              {expense.description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Amount + delete */}
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="flex items-baseline gap-0.5">
+                          <span className="text-xs font-medium text-foreground">-</span>
+                          <AmountText amount={expense.amount} size="sm" variant="default" className="!font-normal" />
+                        </div>
+                        {expense.type === "dynamic" && (
+                          <button
+                            type="button"
+                            onClick={() => onDelete(expense.id!)}
+                            className="text-muted-foreground hover:text-negative transition-colors p-1 -mr-1"
+                            aria-label="Delete expense"
                           >
-                            <path d="M3 6h18" />
-                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                          </svg>
-                        </button>
-                      )}
+                            <Trash2 size={18} />
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         );
       })}
     </div>

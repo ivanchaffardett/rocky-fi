@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useCurrency } from "@/lib/context/currency.context";
+import { CATEGORY_ICONS } from "@/lib/utils/category-icons";
 import type { Category, CategoryType } from "@/lib/types";
 
 const PRESET_COLORS = [
@@ -11,11 +12,6 @@ const PRESET_COLORS = [
   "#3b82f6", // blue
   "#8b5cf6", // violet
   "#f43f5e", // rose
-];
-
-const PRESET_ICONS = [
-  "🏠", "🚗", "🛒", "🍔", "💊", "📱",
-  "🎬", "✈️", "👕", "💡", "🐾", "🎓",
 ];
 
 function formatLimit(raw: string) {
@@ -80,7 +76,8 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
       />
 
       {/* Sheet */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-card rounded-t-2xl shadow-xl p-6 space-y-5">
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-card rounded-t-2xl shadow-xl flex flex-col" style={{ maxHeight: "85dvh" }}>
+        <div className="overflow-y-auto p-6 space-y-5 pb-28">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-foreground">
             {initial ? "Edit category" : "New category"}
@@ -121,7 +118,7 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
                 onClick={() => setType("dynamic")}
                 className={`flex-1 py-2 text-sm font-medium transition-colors ${
                   type === "dynamic"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
                     : "text-muted-foreground hover:bg-muted"
                 }`}
               >
@@ -132,7 +129,7 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
                 onClick={() => setType("fixed")}
                 className={`flex-1 py-2 text-sm font-medium transition-colors ${
                   type === "fixed"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e]"
                     : "text-muted-foreground hover:bg-muted"
                 }`}
               >
@@ -178,7 +175,7 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
             <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
               Color
             </label>
-            <div className="flex gap-2">
+            <div className="flex justify-between">
               {PRESET_COLORS.map((c) => (
                 <button
                   key={c}
@@ -199,18 +196,18 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
               Icon <span className="normal-case text-muted-foreground">(optional)</span>
             </label>
             <div className="grid grid-cols-6 gap-2">
-              {PRESET_ICONS.map((emoji) => (
+              {CATEGORY_ICONS.map(({ name, Icon }) => (
                 <button
-                  key={emoji}
+                  key={name}
                   type="button"
-                  onClick={() => setIcon(icon === emoji ? "" : emoji)}
-                  className={`h-10 rounded-xl text-xl flex items-center justify-center transition-colors ${
-                    icon === emoji
+                  onClick={() => setIcon(icon === name ? "" : name)}
+                  className={`h-10 rounded-xl flex items-center justify-center transition-colors ${
+                    icon === name
                       ? "bg-primary/10 ring-1 ring-primary"
                       : "bg-muted hover:bg-muted/70"
                   }`}
                 >
-                  {emoji}
+                  <Icon size={18} className={icon === name ? "text-primary" : "text-muted-foreground"} />
                 </button>
               ))}
             </div>
@@ -218,11 +215,12 @@ export function BudgetSetup({ initial, onSave, onCancel }: BudgetSetupProps) {
 
           <button
             type="submit"
-            className="w-full bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground font-medium py-3 rounded-2xl transition-colors text-sm"
+            className="w-full bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e] hover:opacity-90 active:opacity-80 font-medium py-3 rounded-2xl transition-colors text-sm"
           >
             {initial ? "Update category" : "Save category"}
           </button>
         </form>
+        </div>
       </div>
     </>
   );

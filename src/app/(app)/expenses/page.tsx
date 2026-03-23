@@ -8,6 +8,7 @@ import { ExpenseForm } from "@/components/expenses/ExpenseForm";
 import { ExpenseList } from "@/components/expenses/ExpenseList";
 import { AmountText } from "@/components/design-system";
 import { getBillingCycleRange } from "@/lib/utils/dates";
+
 import type { Expense } from "@/lib/types";
 
 export default function ExpensesPage() {
@@ -46,28 +47,54 @@ export default function ExpensesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="bg-background pb-6">
       {/* Header */}
-      <header className="bg-card border-b border-border px-4 py-4 flex items-center justify-between">
+      <header className="px-5 pt-10 pb-2 flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-semibold text-foreground">Expenses</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">{cycleLabel}</p>
+          <p className="text-xs text-muted-foreground font-medium">Rocky-Fi</p>
+          <h1 className="text-2xl font-bold text-foreground mt-0.5">Expenses</h1>
         </div>
-        <div className="flex items-center gap-3">
-          <AmountText amount={totalSpent} size="lg" />
+      </header>
+
+      <div className="px-5 pt-4 pb-4">
+        {/* Hero card — todo dentro del gradiente */}
+        <div
+          className="rounded-2xl p-5
+            bg-[linear-gradient(135deg,#f5d9f7_0%,#cc8fd4_100%)]
+            dark:bg-[linear-gradient(135deg,#9C27B0_0%,#2a2a68_100%)]"
+        >
+          {/* Top row: title + cycle pill */}
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-base font-semibold text-[#4a1060] dark:text-white">Your spent</p>
+            <span className="text-xs font-semibold bg-white/80 dark:bg-white/15 text-[#4a1060] dark:text-white px-2.5 py-1 rounded-full">
+              {cycleLabel}
+            </span>
+          </div>
+
+          {/* Amount */}
+          <div className="mb-5">
+            <AmountText amount={totalSpent} size="xl" centsClassName="text-[#e9e9e9]" />
+          </div>
+
+          {/* Add expense button */}
           {!showForm && (
             <button
               type="button"
               onClick={() => setShowForm(true)}
-              className="bg-primary text-primary-foreground text-sm font-medium px-4 py-2 rounded-xl hover:bg-primary/90 active:bg-primary/80 transition-colors"
+              className="flex items-center gap-2 bg-white/40 dark:bg-white/15 text-[#4a1060] dark:text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-white/50 active:bg-white/30 transition-colors"
             >
-              + Add
+              <span className="w-5 h-5 rounded-full bg-[#cc8fd4] dark:bg-white/20 flex items-center justify-center text-white dark:text-white text-base leading-none">
+                +
+              </span>
+              Add expense
             </button>
           )}
         </div>
-      </header>
+      </div>
 
-      <div className="px-4 py-6 space-y-6">
+      <div className="px-5 space-y-6">
+        <h2 className="text-lg font-semibold text-foreground">Transactions</h2>
+
         {/* Inline form */}
         {showForm && (
           <ExpenseForm

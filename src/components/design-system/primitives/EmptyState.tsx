@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
+
 interface EmptyStateProps {
-  icon?: string;
+  icon?: ReactNode;
   title: string;
   description?: string;
   action?: {
@@ -11,7 +13,7 @@ interface EmptyStateProps {
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-      {icon && <p className="text-4xl mb-3">{icon}</p>}
+      {icon && <div className="mb-3 text-muted-foreground">{icon}</div>}
       <p className="text-sm font-medium text-foreground">{title}</p>
       {description && (
         <p className="text-xs text-muted-foreground mt-1 max-w-xs">{description}</p>

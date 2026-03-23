@@ -9,12 +9,14 @@ import { useAlerts } from "@/lib/hooks/dashboard/useAlerts";
 import { useSavings } from "@/lib/hooks/dashboard/useSavings";
 import { seedFixedExpenses } from "@/lib/db/fixed-expenses/fixed-expenses";
 import { BottomNav } from "@/components/shared/BottomNav";
-import { RockyLogo } from "@/components/shared/RockyLogo";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { AmountText } from "@/components/design-system";
+import { Wallet, ArrowDownLeft } from "lucide-react";
 import { BudgetOverview } from "@/components/dashboard/BudgetOverview";
 import { SavingsTracker } from "@/components/dashboard/SavingsTracker";
-import { SpendingChart } from "@/components/dashboard/SpendingChart";
 import { SmartAlerts } from "@/components/dashboard/SmartAlerts";
+import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
+import { QuickActions } from "@/components/dashboard/QuickActions";
 import { getCategoryBreakdown, getTotalSpent, getSpendableIncome } from "@/lib/utils/calculations";
 import { getBillingCycleRange } from "@/lib/utils/dates";
 
@@ -34,9 +36,9 @@ export default function HomePage() {
   const alerts = useAlerts(profile, categories, expenses);
   const savings = useSavings(profile, expenses);
 
-  const totalSpent  = getTotalSpent(expenses);
-  const spendable   = profile ? getSpendableIncome(profile) : 0;
-  const remaining   = spendable - totalSpent;
+  const totalSpent = getTotalSpent(expenses);
+  const spendable = profile ? getSpendableIncome(profile) : 0;
+
 
   const cycleLabel = profile?.billingCutoffDay
     ? (() => {
@@ -63,72 +65,83 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="flex flex-col h-dvh overflow-hidden bg-background">
+    <div className="flex-1 overflow-y-auto">
       {/* Header */}
-      <header className="bg-card border-b border-border px-4 pt-8 pb-6 flex items-center gap-4">
-        <RockyLogo size={64} />
+      <header className="px-5 pt-10 pb-2 flex items-center justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">{greeting}</p>
-          <h1 className="text-2xl font-semibold text-foreground mt-0.5">Rocky-Fi</h1>
+          <p className="text-xs text-muted-foreground font-medium">Rocky-Fi</p>
+          <h1 className="text-2xl font-bold text-foreground mt-0.5">{greeting}!</h1>
           {cycleLabel && (
-            <p className="text-xs text-muted-foreground mt-1">Cycle: {cycleLabel}</p>
+            <p className="text-xs text-muted-foreground mt-1">{cycleLabel}</p>
           )}
         </div>
+        <ThemeToggle />
       </header>
 
-      <div className="px-4 py-6 space-y-6">
+      <div className="px-5 py-4 space-y-5">
         {!profile ? (
           /* No profile — onboarding prompt */
-          <div className="bg-primary/10 rounded-2xl p-4">
-            <p className="text-sm font-medium text-primary">Set up your profile</p>
-            <p className="text-xs text-muted-foreground mt-0.5 mb-3">
+          <div className="bg-primary-subtle rounded-2xl p-5">
+            <p className="text-sm font-semibold text-foreground">Set up your profile</p>
+            <p className="text-xs text-muted-foreground mt-1 mb-3">
               Add your income and billing cycle to start tracking.
             </p>
             <button
               type="button"
               onClick={() => router.push("/settings")}
-              className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+              className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
             >
               Go to Settings →
             </button>
           </div>
         ) : (
           <>
-            {/* Cycle totals */}
-            <div className="bg-card rounded-2xl p-4 shadow-sm">
-              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-4">
-                This cycle
-              </h2>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-xs text-muted-foreground">Spent</span>
-                  <AmountText amount={totalSpent} size="md" variant="negative" />
+            {/* Hero — Remaining */}
+            <div>
+              <p className="text-sm text-muted-foreground mb-1">Your balance</p>
+              <AmountText amount={spendable - totalSpent} size="xl" />
+            </div>
+
+            {/* Income & Expenses side-by-side cards */}
+            <div className="grid grid-cols-2 gap-3">
+              <div
+                className="rounded-2xl p-4 flex flex-col gap-8
+                  bg-[linear-gradient(135deg,#d4bfff_0%,#9d7fee_100%)]
+                  dark:bg-[linear-gradient(135deg,#19aea0_0%,#052925_100%)]"
+              >
+                <div className="flex items-center gap-2">
+                  <Wallet size={18} className="text-[#2d2060] dark:text-white" />
+                  <p className="text-base font-medium text-[#2d2060] dark:text-white">Income</p>
                 </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-xs text-muted-foreground">Spendable</span>
-                  <AmountText amount={spendable} size="md" />
+                <AmountText amount={spendable} size="lg" />
+              </div>
+              <div
+                className="rounded-2xl p-4 flex flex-col gap-8
+                  bg-[linear-gradient(135deg,#f5d9f7_0%,#cc8fd4_100%)]
+                  dark:bg-[linear-gradient(135deg,#9C27B0_0%,#2a2a68_100%)]"
+              >
+                <div className="flex items-center gap-2">
+                  <ArrowDownLeft size={18} className="text-[#4a1060] dark:text-white" />
+                  <p className="text-base font-medium text-[#4a1060] dark:text-white">Expenses</p>
                 </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-xs text-muted-foreground">Left</span>
-                  <AmountText
-                    amount={remaining}
-                    size="md"
-                    variant={remaining >= 0 ? "positive" : "negative"}
-                  />
-                </div>
+                <AmountText amount={totalSpent} size="lg" />
               </div>
             </div>
 
-            {/* Smart alerts */}
+            {/* Quick actions */}
+            <QuickActions />
+
+            {/* Smart alerts — insight banner */}
             <SmartAlerts alerts={alerts} />
+
+            {/* Recent transactions */}
+            <RecentTransactions expenses={expenses} categories={categories} />
 
             {/* Savings tracker */}
             {savings && <SavingsTracker savings={savings} />}
 
-            {/* Spending chart */}
-            <SpendingChart breakdown={breakdown} />
-
-            {/* Budget overview per category */}
+            {/* Categories — budget overview */}
             <BudgetOverview
               breakdown={breakdown}
               onGoToBudget={() => router.push("/budget")}
@@ -137,6 +150,7 @@ export default function HomePage() {
         )}
       </div>
 
+      </div>
       <BottomNav />
     </div>
   );
