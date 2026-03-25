@@ -233,7 +233,7 @@ export default function ProfilePage() {
               </div>
               <Button
                 onClick={() => router.push("/login")}
-                className="w-full bg-primary text-primary-foreground hover:opacity-90"
+                className="w-full bg-[#414188] dark:bg-[#9fabfc] text-white dark:text-[#1a1a3e] hover:opacity-90"
                 size="sm"
               >
                 <Cloud size={14} className="mr-2" />

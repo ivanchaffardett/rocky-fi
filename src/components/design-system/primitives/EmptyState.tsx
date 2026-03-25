@@ -22,7 +22,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
         <button
           type="button"
           onClick={action.onClick}
-          className="mt-4 bg-primary text-primary-foreground text-sm font-medium px-4 py-2 rounded-xl hover:bg-primary/90 active:bg-primary/80 transition-colors"
+          className="mt-4 bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e] text-sm font-medium px-4 py-2 rounded-xl hover:opacity-90 active:opacity-80 transition-opacity"
         >
           {action.label}
         </button>
