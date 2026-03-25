@@ -69,12 +69,12 @@ export default function ProfilePage() {
   })();
 
   return (
-    <div className="bg-background pb-6">
-      {/* Gradient header */}
-      <div className="bg-[linear-gradient(179deg,#cdf49d_0%,#ffffff_100%)] dark:bg-[linear-gradient(160deg,#1a2e12_0%,#1e1d3a_100%)]">
-        <header className="px-5 pt-10 pb-16 flex items-center justify-between">
+    <div className="bg-background pb-28">
+      {/* Lighter purple gradient header */}
+      <div className="bg-[#ebe7f7] dark:bg-[#2d2554] rounded-b-[3rem]">
+        <header className="px-5 pt-10 pb-20 flex items-start justify-between">
           <div>
-            <p className="text-xs font-medium text-[#414188]/60 dark:text-[#cdf49d]">
+            <p className="text-xs font-medium text-[#414188]/60 dark:text-[#c4b5fd]">
               Rocky-Fi
             </p>
             <h1 className="text-2xl font-bold text-[#414188] dark:text-white mt-0.5">
@@ -83,32 +83,32 @@ export default function ProfilePage() {
           </div>
           <Link
             href="/settings/hub"
-            className="w-10 h-10 rounded-full bg-white/60 dark:bg-white/10 flex items-center justify-center transition-colors hover:bg-white/80 dark:hover:bg-white/20"
+            className="w-10 h-10 rounded-full bg-white/40 dark:bg-white/10 flex items-center justify-center transition-colors hover:bg-white/60 dark:hover:bg-white/20"
           >
-            <Settings size={20} className="text-[#414188] dark:text-[#cdf49d]" />
+            <Settings size={20} className="text-[#414188] dark:text-[#c4b5fd]" />
           </Link>
         </header>
       </div>
 
-      {/* Content card overlapping gradient */}
-      <div className="bg-background rounded-t-[3rem] -mt-8 relative z-10 shadow-[0_-8px_24px_rgba(0,0,0,0.10)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.4)] px-5 pt-8 pb-6 space-y-6">
-        {/* Avatar + greeting */}
-        <div className="flex flex-col items-center pb-2">
-          <div className="w-20 h-20 rounded-full bg-[linear-gradient(135deg,#414188_0%,#9fabfc_100%)] flex items-center justify-center shadow-md">
-            {initials ? (
-              <span className="text-2xl font-bold text-white">{initials}</span>
-            ) : (
-              <span className="text-2xl font-bold text-white/60">?</span>
-            )}
-          </div>
-          <p className="text-lg font-semibold text-foreground mt-3">
-            {greeting}{name ? `, ${name.split(" ")[0]}` : ""}
-          </p>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Your financial overview
-          </p>
+      {/* Profile card overlapping gradient */}
+      <div className="mx-5 -mt-14 relative z-10 bg-white dark:bg-card rounded-3xl shadow-sm px-6 pt-14 pb-6 flex flex-col items-center">
+        <div className="absolute -top-7 w-20 h-20 rounded-full bg-[linear-gradient(135deg,#414188_0%,#9fabfc_100%)] flex items-center justify-center shadow-md">
+          {initials ? (
+            <span className="text-2xl font-bold text-white">{initials}</span>
+          ) : (
+            <span className="text-2xl font-bold text-white/60">?</span>
+          )}
         </div>
+        <p className="text-lg font-semibold text-foreground mt-1">
+          {greeting}{name ? `, ${name.split(" ")[0]}` : ""}
+        </p>
+        <p className="text-sm text-muted-foreground mt-0.5">
+          Your financial overview
+        </p>
+      </div>
 
+      {/* Remaining content */}
+      <div className="px-5 pt-6 space-y-6">
         {/* Hero cards */}
         <div className="space-y-3">
           {/* Total Balance */}
@@ -117,7 +117,7 @@ export default function ProfilePage() {
               <span className="w-8 h-8 rounded-xl bg-[#414188]/10 dark:bg-[#9fabfc]/10 flex items-center justify-center">
                 <Wallet size={16} className="text-[#414188] dark:text-[#9fabfc]" />
               </span>
-              <p className="text-sm font-medium text-muted-foreground">Total Balance</p>
+              <p className="text-sm font-medium text-muted-foreground dark:text-white">Total Balance</p>
             </div>
             {accounts.length > 0 ? (
               <>
@@ -144,7 +144,7 @@ export default function ProfilePage() {
                 <span className="w-8 h-8 rounded-xl bg-[#414188]/10 dark:bg-[#9fabfc]/10 flex items-center justify-center">
                   <BadgeDollarSign size={16} className="text-[#414188] dark:text-[#9fabfc]" />
                 </span>
-                <p className="text-xs font-medium text-muted-foreground">To Spend</p>
+                <p className="text-xs font-medium text-muted-foreground dark:text-white">To Spend</p>
               </div>
               {allocation ? (
                 <AmountText amount={toSpendRemaining} size="md" />
@@ -163,7 +163,7 @@ export default function ProfilePage() {
                 <span className="w-8 h-8 rounded-xl bg-positive/10 flex items-center justify-center">
                   <PiggyBank size={16} className="text-positive" />
                 </span>
-                <p className="text-xs font-medium text-muted-foreground">Saved</p>
+                <p className="text-xs font-medium text-muted-foreground dark:text-white">Saved</p>
               </div>
               {allocation ? (
                 <AmountText amount={toSaveRemaining} size="md" variant="positive" />
@@ -233,7 +233,7 @@ export default function ProfilePage() {
               </div>
               <Button
                 onClick={() => router.push("/login")}
-                className="w-full bg-primary text-primary-foreground hover:opacity-90"
+                className="w-full bg-[#414188] dark:bg-[#9fabfc] text-white dark:text-[#1a1a3e] hover:opacity-90"
                 size="sm"
               >
                 <Cloud size={14} className="mr-2" />

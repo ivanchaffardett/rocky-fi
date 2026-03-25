@@ -165,9 +165,9 @@ Both are working UI-first. Backend work (Supabase sync, Excel import, month-end 
 | 4 | Expense logging (fast-input UI) | Ariam | ✅ Done | `ariam/expenses-loggin` |
 | 5 | Dashboard (real-time overview + smart alerts) | Ariam | ✅ Done | `ariam/expenses-loggin` |
 | 6 | History & analytics (charts, month-over-month) | Ivan | ✅ Done | `ivan/history` |
-| 7 | UI styling pass (screen by screen) | Together | 🔄 In progress | `ivan/dashboard` |
-| 8 | Account management & savings allocation | Together | 🔄 In progress | `ivan/dashboard` |
-| 9 | Auth + Supabase cloud sync | Together | 🔲 Backend phase | — |
+| 7 | UI styling pass (screen by screen) | Together | ✅ Done | `ivan/dashboard` |
+| 8 | Account management & savings allocation | Together | ✅ Done | `ivan/dashboard` |
+| 9 | Auth + Supabase cloud sync | Together | ✅ Done | `ariam/setting-ui` |
 | 10 | Excel import | Together | 🔲 Backend phase | — |
 | 11 | Month-end summary (auto-generated) | Together | 🔲 Backend phase | — |
 

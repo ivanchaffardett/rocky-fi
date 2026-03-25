@@ -120,18 +120,18 @@ export default function FinancialProfilePage() {
     "w-full px-3 py-2.5 border border-border rounded-xl text-sm bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent";
 
   return (
-    <div className="bg-background pb-6">
+    <div className="bg-background pb-28">
       {/* Gradient header */}
-      <div className="bg-[linear-gradient(179deg,#cdf49d_0%,#ffffff_100%)] dark:bg-[linear-gradient(160deg,#1a2e12_0%,#1e1d3a_100%)]">
+      <div className="bg-[#ebe7f7] dark:bg-[#2d2554] rounded-b-[3rem]">
         <header className="px-5 pt-10 pb-16 flex items-center gap-3">
           <button
             onClick={() => router.back()}
-            className="w-10 h-10 rounded-full bg-white/60 dark:bg-white/10 flex items-center justify-center transition-colors hover:bg-white/80 dark:hover:bg-white/20"
+            className="w-10 h-10 rounded-full bg-white/40 dark:bg-white/10 flex items-center justify-center transition-colors hover:bg-white/60 dark:hover:bg-white/20"
           >
-            <ArrowLeft size={20} className="text-[#414188] dark:text-[#cdf49d]" />
+            <ArrowLeft size={20} className="text-[#414188] dark:text-[#c4b5fd]" />
           </button>
           <div>
-            <p className="text-xs font-medium text-[#414188]/60 dark:text-[#cdf49d]">
+            <p className="text-xs font-medium text-[#414188]/60 dark:text-[#c4b5fd]">
               Settings
             </p>
             <h1 className="text-2xl font-bold text-[#414188] dark:text-white mt-0.5">
@@ -142,7 +142,7 @@ export default function FinancialProfilePage() {
       </div>
 
       {/* Content card */}
-      <div className="bg-background rounded-t-[3rem] -mt-8 relative z-10 shadow-[0_-8px_24px_rgba(0,0,0,0.10)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.4)] px-5 pt-8 pb-6 space-y-6">
+      <div className="bg-background rounded-t-[3rem] -mt-8 relative z-10 px-5 pt-8 pb-6 space-y-6">
         <form onSubmit={handleSubmit} className="space-y-6">
 
           {/* Section: Personal */}

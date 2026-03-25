@@ -36,7 +36,7 @@ export function BalanceUpdateSheet({ account, onSave, onClose }: BalanceUpdateSh
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40">
-      <div className="w-full max-w-lg bg-background rounded-t-3xl p-5 pb-8 space-y-5 animate-in slide-in-from-bottom duration-300">
+      <div className="w-full max-w-lg bg-background rounded-t-3xl p-5 pb-28 space-y-5 animate-in slide-in-from-bottom duration-300 overflow-y-auto max-h-[85vh]">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-foreground">Update Balance</h2>
