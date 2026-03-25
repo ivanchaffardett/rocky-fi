@@ -5,10 +5,12 @@ import { useHistory } from "@/lib/hooks/history/useHistory";
 import { MonthSummary } from "@/components/history/MonthSummary";
 import { TrendChart } from "@/components/history/TrendChart";
 import { CategoryBreakdownList } from "@/components/history/CategoryBreakdownList";
-import { AmountText } from "@/components/design-system";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AmountText, EmptyState } from "@/components/design-system";
+import { ChevronLeft, ChevronRight, BarChart3 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function HistoryPage() {
+  const router = useRouter();
   const { profile, loading: profileLoading } = useProfile();
   const {
     cycles,
@@ -36,6 +38,8 @@ export default function HistoryPage() {
     );
   }
 
+  const hasData = profile && cycles.length > 0 && totalSpent > 0;
+
   return (
     <div className="bg-background pb-6">
       <header className="px-5 pt-10 pb-2 flex items-center justify-between">
@@ -46,6 +50,19 @@ export default function HistoryPage() {
       </header>
 
       <div className="px-5 py-4 space-y-6">
+        {!hasData ? (
+          <EmptyState
+            icon={<BarChart3 size={40} />}
+            title="No history yet"
+            description="Start logging expenses to see your spending trends and monthly comparisons here."
+            action={
+              !profile
+                ? { label: "Set up profile", onClick: () => router.push("/settings/profile") }
+                : { label: "Log an expense", onClick: () => router.push("/expenses") }
+            }
+          />
+        ) : (
+        <>
         {/* Hero card */}
         <div className="bg-muted rounded-2xl p-5 space-y-2">
           {/* Cycle navigator */}
@@ -105,6 +122,8 @@ export default function HistoryPage() {
           <h2 className="text-lg font-semibold text-foreground">Category breakdown</h2>
           <CategoryBreakdownList breakdown={breakdown} />
         </section>
+        </>
+        )}
       </div>
     </div>
   );

@@ -33,7 +33,10 @@ export function useHistory(profile: FinancialProfile | null) {
   );
 
   useEffect(() => {
-    if (cycles.length === 0) return;
+    if (cycles.length === 0) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     Promise.all([
       budgetRepository.getAll(),

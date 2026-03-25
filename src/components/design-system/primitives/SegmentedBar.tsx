@@ -49,7 +49,7 @@ export function SegmentedBar({
           <div
             key={i}
             className={`flex-1 rounded-md transition-colors duration-200 ${
-              isFilled ? VARIANT_CLASSES[resolved] : "bg-muted"
+              isFilled ? VARIANT_CLASSES[resolved] : "bg-muted-foreground/15"
             }`}
             style={{
               height: "32px",

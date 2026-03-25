@@ -116,7 +116,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => router.push("/settings")}
-              className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+              className="text-sm font-medium text-[#414188] dark:text-[#cdf49d] hover:opacity-80 transition-opacity"
             >
               Go to Profile →
             </button>
