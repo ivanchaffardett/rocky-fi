@@ -41,7 +41,7 @@ export default function HistoryPage() {
   const hasData = profile && cycles.length > 0 && totalSpent > 0;
 
   return (
-    <div className="bg-background pb-6">
+    <div className="bg-background pb-28">
       <header className="px-5 pt-10 pb-2 flex items-center justify-between">
         <div>
           <p className="text-xs text-muted-foreground font-medium">Rocky-Fi</p>
