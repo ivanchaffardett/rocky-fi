@@ -61,7 +61,7 @@ export default function BudgetPage() {
   }
 
   return (
-    <div className="bg-background pb-6">
+    <div className="bg-background pb-28">
       {/* Header */}
       <header className="px-5 pt-10 pb-2 flex items-center justify-between">
         <div>

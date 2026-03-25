@@ -18,7 +18,7 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="shrink-0 z-50" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <nav className="fixed bottom-0 left-0 right-0 z-50" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div
         className="w-full rounded-t-[2.5rem] backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.15)] bg-[#414188] dark:bg-[#0c0d28]"
       >

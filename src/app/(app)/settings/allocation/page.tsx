@@ -115,18 +115,18 @@ export default function AllocationPage() {
   const symbol = primaryCurrency === "EUR" ? "€" : "$";
 
   return (
-    <div className="bg-background pb-6">
+    <div className="bg-background pb-28">
       {/* Gradient header */}
-      <div className="bg-[linear-gradient(179deg,#cdf49d_0%,#ffffff_100%)] dark:bg-[linear-gradient(160deg,#1a2e12_0%,#1e1d3a_100%)]">
+      <div className="bg-[#ebe7f7] dark:bg-[#2d2554] rounded-b-[3rem]">
         <header className="px-5 pt-10 pb-16 flex items-center gap-3">
           <button
             onClick={() => router.back()}
-            className="w-10 h-10 rounded-full bg-white/60 dark:bg-white/10 flex items-center justify-center transition-colors hover:bg-white/80 dark:hover:bg-white/20"
+            className="w-10 h-10 rounded-full bg-white/40 dark:bg-white/10 flex items-center justify-center transition-colors hover:bg-white/60 dark:hover:bg-white/20"
           >
-            <ArrowLeft size={20} className="text-[#414188] dark:text-[#cdf49d]" />
+            <ArrowLeft size={20} className="text-[#414188] dark:text-[#c4b5fd]" />
           </button>
           <div>
-            <p className="text-xs font-medium text-[#414188]/60 dark:text-[#cdf49d]">
+            <p className="text-xs font-medium text-[#414188]/60 dark:text-[#c4b5fd]">
               Settings
             </p>
             <h1 className="text-2xl font-bold text-[#414188] dark:text-white mt-0.5">
@@ -137,7 +137,7 @@ export default function AllocationPage() {
       </div>
 
       {/* Content card */}
-      <div className="bg-background rounded-t-[3rem] -mt-8 relative z-10 shadow-[0_-8px_24px_rgba(0,0,0,0.10)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.4)] px-5 pt-8 pb-6 space-y-6">
+      <div className="bg-background rounded-t-[3rem] -mt-8 relative z-10 px-5 pt-8 pb-6 space-y-6">
 
         {/* Total balance context */}
         <div className="bg-muted rounded-2xl p-4 text-center">
@@ -313,7 +313,7 @@ export default function AllocationPage() {
       {/* Bucket form bottom sheet */}
       {showBucketForm && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40">
-          <div className="w-full max-w-lg bg-background rounded-t-3xl p-5 pb-8 space-y-5 animate-in slide-in-from-bottom duration-300">
+          <div className="w-full max-w-lg bg-background rounded-t-3xl p-5 pb-28 space-y-5 animate-in slide-in-from-bottom duration-300 overflow-y-auto max-h-[85vh]">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-foreground">
                 {editingBucketId !== null ? "Edit Bucket" : "New Bucket"}
