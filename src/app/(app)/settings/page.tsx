@@ -7,10 +7,12 @@ import { useAccounts } from "@/lib/hooks/account/useAccounts";
 import { useAllocation } from "@/lib/hooks/allocation/useAllocation";
 import { useExchangeRates } from "@/lib/hooks/exchange-rate/useExchangeRates";
 import { useExpenses } from "@/lib/hooks/expense/useExpenses";
-import { useSync } from "@/lib/hooks/sync/useSync";
+import { useSyncContext } from "@/lib/context/sync.context";
 import { AmountText } from "@/components/design-system";
-import { Settings, Wallet, PiggyBank, BadgeDollarSign, ChevronRight, Cloud, LogOut, RefreshCw } from "lucide-react";
+import { Settings, Wallet, PiggyBank, BadgeDollarSign, ChevronRight, Cloud, LogOut, RefreshCw, Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { exportData, importData } from "@/lib/utils/data-transfer";
+import { useRef, useState } from "react";
 import {
   computeAllocationAmounts,
   getToSpendRemaining,
@@ -24,7 +26,9 @@ export default function ProfilePage() {
   const { allocation, loading: allocationLoading } = useAllocation();
   const { getTotalBalance, loading: ratesLoading } = useExchangeRates();
   const { expenses } = useExpenses(profile?.billingCutoffDay);
-  const { user, isSyncing, lastSyncedAt, syncNow, signOut } = useSync();
+  const { user, isSyncing, lastSyncedAt, syncNow, signOut } = useSyncContext();
+  const importRef = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
 
   const loading = profileLoading || accountsLoading || allocationLoading || ratesLoading;
 
@@ -177,6 +181,52 @@ export default function ProfilePage() {
               )}
             </div>
           </div>
+        </div>
+
+        {/* Export / Import Section */}
+        <div className="border-t border-border pt-6 space-y-3">
+          <p className="text-xs font-medium text-muted-foreground">Local Data Backup</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full"
+              onClick={async () => { await exportData(); }}
+            >
+              <Download size={14} className="mr-2" />
+              Export
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full"
+              disabled={importing}
+              onClick={() => importRef.current?.click()}
+            >
+              <Upload size={14} className="mr-2" />
+              {importing ? "Importing..." : "Import"}
+            </Button>
+          </div>
+          <input
+            ref={importRef}
+            type="file"
+            accept=".json"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              setImporting(true);
+              try {
+                await importData(file);
+                window.location.reload();
+              } catch {
+                alert("Failed to import. Make sure it's a valid Rocky-Fi backup file.");
+              } finally {
+                setImporting(false);
+                e.target.value = "";
+              }
+            }}
+          />
         </div>
 
         {/* Sync / Auth Section */}

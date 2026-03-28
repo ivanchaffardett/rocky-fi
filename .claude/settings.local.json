@@ -5,7 +5,13 @@
       "Bash(npx next:*)",
       "Bash(sips -z 512 512 /Users/ariamsalazar/Downloads/letra-r.png --out \"/Users/ariamsalazar/Documents/Personal AS/Assignmets Test/rocky-fi-project/rocky-fi/public/icons/icon-512x512.png\")",
       "Bash(sips -z 192 192 /Users/ariamsalazar/Downloads/letra-r.png --out \"/Users/ariamsalazar/Documents/Personal AS/Assignmets Test/rocky-fi-project/rocky-fi/public/icons/icon-192x192.png\")",
-      "Bash(sips -z 180 180 /Users/ariamsalazar/Downloads/letra-r.png --out \"/Users/ariamsalazar/Documents/Personal AS/Assignmets Test/rocky-fi-project/rocky-fi/public/icons/apple-touch-icon.png\")"
+      "Bash(sips -z 180 180 /Users/ariamsalazar/Downloads/letra-r.png --out \"/Users/ariamsalazar/Documents/Personal AS/Assignmets Test/rocky-fi-project/rocky-fi/public/icons/apple-touch-icon.png\")",
+      "Bash(curl -s \"https://pocwpdwqnzgafwcquitd.supabase.co/rest/v1/profiles?select=*\" -H \"apikey: sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM\" -H \"Authorization: Bearer sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM\")",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s https://pocwpdwqnzgafwcquitd.supabase.co/rest/v1/profiles?select=* -H 'apikey: sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM' -H 'Authorization: Bearer sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM')",
+      "Bash(curl -s \"https://pocwpdwqnzgafwcquitd.supabase.co/rest/v1/expenses?select=*\" -H \"apikey: sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM\" -H \"Authorization: Bearer sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM\")",
+      "Bash(curl -s \"https://pocwpdwqnzgafwcquitd.supabase.co/rest/v1/expenses?select=*&limit=0\" -H \"apikey: sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM\" -H \"Authorization: Bearer sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM\" -H \"Prefer: count=exact\" -v)",
+      "Bash(npx tsc:*)"
     ]
   }
 }

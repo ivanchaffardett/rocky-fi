@@ -254,6 +254,34 @@ Nice-to-haves for after the core product is complete. Not in scope yet — colle
 - **Notifications / Reminders** — push or in-app reminders (e.g. log your expenses, approaching budget limit, billing cycle ending soon). Would leverage the PWA service worker for push notifications.
 - **AI spending insights** — integrate an AI model (e.g. Claude API) to analyze the user's spending and saving patterns and surface personalized insights. Could manifest as a dedicated "Insights" section, a chat-style interface, or enriched smart alerts. Potential prompts: "You spend 40% more on dining out in weekends", "At this pace you won't hit your savings goal", "Your grocery budget has been under limit 3 cycles in a row."
 
+## Pending Action: Supabase Migration (Ivan)
+
+**Status:** PENDING — Ivan has Supabase dashboard access.
+
+The sync system now supports all data modules, but 7 new tables need to be created in Supabase. Run the SQL in `supabase/migrations/002_all_tables.sql` via **Supabase Dashboard → SQL Editor**.
+
+**Tables to create:**
+| Table | Syncs with |
+|---|---|
+| `accounts` | Bank/cash accounts + balances |
+| `account_history` | Balance change snapshots |
+| `categories` | Budget categories |
+| `allocations` | To Save / To Spend split |
+| `savings_buckets` | Named savings subdivisions |
+| `exchange_rates` | Manual currency conversion rates |
+| `incomes` | One-off additional earnings |
+
+**Already exist:** `profiles`, `expenses`
+
+**After running the migration:**
+1. Open the app while signed in
+2. Go to Settings → click "Sync Now"
+3. Verify data appears in Supabase tables
+
+**File:** `supabase/migrations/002_all_tables.sql`
+
+---
+
 ## Key Decisions & Constraints
 
 - Use `--webpack` flag always — never remove it from dev/build scripts.

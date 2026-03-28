@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { pushProfile, pushExpenses, pullFromCloud } from "@/lib/supabase/sync";
+import { pushAll, pullFromCloud } from "@/lib/supabase/sync";
 import { useProfile } from "@/lib/hooks/profile/useProfile";
 import type { User } from "@supabase/supabase-js";
 
@@ -13,71 +12,80 @@ export interface SyncState {
   error: string | null;
   user: User | null;
   syncNow: () => Promise<void>;
-  signOut: () => Promise<void>;
+  signOut: () => void;
 }
 
 export function useSync(): SyncState {
-  const router = useRouter();
-  const { profile } = useProfile();
+  const { profile, loading: profileLoading } = useProfile();
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
 
+  // Refs to break dependency-driven re-creation loops
+  const isSyncingRef = useRef(false);
+  const isSigningOutRef = useRef(false);
+  const profileRef = useRef(profile);
+
+  // Keep profileRef current without causing callback recreation
+  profileRef.current = profile;
+
+  // Stable syncNow — reads profile from ref, zero deps
   const syncNow = useCallback(async () => {
-    if (isSyncing) return;
+    if (isSyncingRef.current || isSigningOutRef.current) return;
 
     try {
+      isSyncingRef.current = true;
       setIsSyncing(true);
       setError(null);
       const supabase = createClient();
 
-      // Get current user session
       const {
         data: { user: currentUser },
       } = await supabase.auth.getUser();
 
-      if (!currentUser) {
+      if (!currentUser || isSigningOutRef.current) {
         setUser(null);
         return;
       }
 
       setUser(currentUser);
 
-      // Push profile if exists
-      if (profile) {
-        await pushProfile(supabase, currentUser.id, profile);
+      // Push all local data to cloud
+      if (!isSigningOutRef.current) {
+        await pushAll(supabase, currentUser.id, profileRef.current);
       }
 
-      // Push expenses
-      await pushExpenses(supabase, currentUser.id);
-
-      setLastSyncedAt(new Date());
+      if (!isSigningOutRef.current) {
+        setLastSyncedAt(new Date());
+      }
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Sync failed";
-      setError(message);
-      console.error("Sync error:", message);
+      if (!isSigningOutRef.current) {
+        const message = err instanceof Error ? err.message : "Sync failed";
+        setError(message);
+        console.error("Sync error:", message);
+      }
     } finally {
+      isSyncingRef.current = false;
       setIsSyncing(false);
     }
-  }, [profile, isSyncing]);
+  }, []); // Stable — reads profile from ref
 
-  const signOut = useCallback(async () => {
-    try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-      setUser(null);
-      setLastSyncedAt(null);
-      setError(null);
-      router.push("/login");
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Sign out failed";
-      setError(message);
-    }
-  }, [router]);
+  const signOut = useCallback(() => {
+    // Stop any in-progress sync immediately
+    isSigningOutRef.current = true;
+    isSyncingRef.current = false;
+    setIsSyncing(false);
 
-  // Initialize session on mount
+    // Hard navigation to server-side signout — always works,
+    // no async calls that can hang, full page reload clears all state
+    window.location.href = "/api/auth/signout";
+  }, []);
+
+  // Initialize: wait for profile to finish loading before deciding push vs pull
   useEffect(() => {
+    if (profileLoading) return; // Wait until Dexie resolves
+
     const initializeAuth = async () => {
       const supabase = createClient();
       const {
@@ -86,35 +94,64 @@ export function useSync(): SyncState {
 
       setUser(currentUser);
 
-      // If user just signed in and local IndexedDB is empty, pull from cloud
-      if (currentUser && profile === null) {
+      if (!currentUser) return;
+
+      if (profile === null) {
+        // IndexedDB has no profile → new device, try pulling from cloud
         try {
           await pullFromCloud(supabase, currentUser.id);
+          // Only reload if data was actually pulled
+          const { profileRepository } = await import("@/lib/db/profile/profile.repository");
+          const pulled = await profileRepository.get();
+          if (pulled) {
+            window.location.reload();
+            return;
+          }
+          // No data in cloud either → user starts fresh
         } catch (err) {
-          const message = err instanceof Error ? err.message : "Pull from cloud failed";
+          const message =
+            err instanceof Error ? err.message : "Pull from cloud failed";
           console.error(message);
           setError(message);
         }
-      } else if (currentUser) {
-        // Regular sync if already have local data
+      } else {
+        // Has local data → push to cloud
         await syncNow();
       }
     };
 
     initializeAuth();
-  }, []); // Run once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileLoading]);
 
-  // Listen for auth state changes
+  // Auto-sync when profile or expenses change and user is signed in
+  const initialLoadDone = useRef(false);
+  useEffect(() => {
+    if (profileLoading) return;
+    // Skip the first load (handled by initializeAuth)
+    if (!initialLoadDone.current) {
+      initialLoadDone.current = true;
+      return;
+    }
+    // Profile changed after initial load → auto-push to cloud
+    if (profile && user) {
+      syncNow();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
+
+  // Listen for auth state changes — subscribe once, never re-subscribe
   useEffect(() => {
     const supabase = createClient();
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (isSigningOutRef.current) return;
+
       const currentUser = session?.user ?? null;
       setUser(currentUser);
 
       if (event === "SIGNED_IN" && currentUser) {
-        // Trigger sync when user signs in
         await syncNow();
       } else if (event === "SIGNED_OUT") {
         setLastSyncedAt(null);
@@ -125,7 +162,8 @@ export function useSync(): SyncState {
     return () => {
       subscription?.unsubscribe();
     };
-  }, [syncNow]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return {
     isSyncing,
