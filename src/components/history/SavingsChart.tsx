@@ -122,7 +122,7 @@ export function SavingsChart({ actualSavings, savingsGoal, buckets, currency }: 
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(value: number) => [fmt(value), ""]}
+                    formatter={(value) => [fmt(Number(value ?? 0)), ""]}
                     contentStyle={{ fontSize: 11, borderRadius: 8 }}
                   />
                 </PieChart>
