@@ -11,12 +11,13 @@ import { AmountText } from "@/components/design-system";
 import { SegmentedBar } from "@/components/design-system/primitives/SegmentedBar";
 import { FolderOpen } from "lucide-react";
 import { getTotalSpent } from "@/lib/utils/calculations";
+import { seedFixedExpenses } from "@/lib/db/fixed-expenses/fixed-expenses";
 import type { Category } from "@/lib/types";
 
 export default function BudgetPage() {
   const { profile } = useProfile();
   const { categories, loading, addCategory, updateCategory, removeCategory } = useBudget();
-  const { expenses } = useExpenses(profile?.billingCutoffDay);
+  const { expenses, reload: reloadExpenses } = useExpenses(profile?.billingCutoffDay);
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState<Category | undefined>(undefined);
@@ -48,6 +49,11 @@ export default function BudgetPage() {
       await updateCategory(editing.id, data);
     } else {
       await addCategory(data);
+    }
+    // Sync fixed expenses with budget categories
+    if (profile?.billingCutoffDay) {
+      await seedFixedExpenses(profile.billingCutoffDay);
+      await reloadExpenses();
     }
     closeSheet();
   }
