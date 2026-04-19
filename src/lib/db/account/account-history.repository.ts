@@ -7,15 +7,22 @@ export const accountHistoryRepository: IAccountHistoryRepository = {
     return db.accountHistory
       .where("accountId")
       .equals(accountId)
+      .filter((h) => !h.deletedAt)
       .sortBy("date");
   },
 
   async add(entry: Omit<AccountHistory, "id">): Promise<AccountHistory> {
-    const id = await db.accountHistory.add(entry as AccountHistory);
-    return { ...entry, id };
+    const now = new Date().toISOString();
+    const withMeta = { ...entry, updatedAt: now, synced: false } as AccountHistory;
+    const id = await db.accountHistory.add(withMeta);
+    return { ...withMeta, id };
   },
 
   async removeByAccountId(accountId: number): Promise<void> {
-    await db.accountHistory.where("accountId").equals(accountId).delete();
+    const now = new Date().toISOString();
+    await db.accountHistory
+      .where("accountId")
+      .equals(accountId)
+      .modify({ deletedAt: now, updatedAt: now, synced: false });
   },
 };

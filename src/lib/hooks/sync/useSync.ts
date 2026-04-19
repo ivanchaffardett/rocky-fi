@@ -6,6 +6,8 @@ import { pushAll, pullFromCloud } from "@/lib/supabase/sync";
 import { useProfile } from "@/lib/hooks/profile/useProfile";
 import type { User } from "@supabase/supabase-js";
 
+const SYNC_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+
 export interface SyncState {
   isSyncing: boolean;
   lastSyncedAt: Date | null;
@@ -30,7 +32,7 @@ export function useSync(): SyncState {
   // Keep profileRef current without causing callback recreation
   profileRef.current = profile;
 
-  // Stable syncNow — reads profile from ref, zero deps
+  // Stable syncNow — pushes local changes then pulls cloud changes
   const syncNow = useCallback(async () => {
     if (isSyncingRef.current || isSigningOutRef.current) return;
 
@@ -51,9 +53,14 @@ export function useSync(): SyncState {
 
       setUser(currentUser);
 
-      // Push all local data to cloud
+      // Push local changes to cloud
       if (!isSigningOutRef.current) {
         await pushAll(supabase, currentUser.id, profileRef.current);
+      }
+
+      // Pull cloud changes to local (two-way merge)
+      if (!isSigningOutRef.current) {
+        await pullFromCloud(supabase, currentUser.id);
       }
 
       if (!isSigningOutRef.current) {
@@ -115,7 +122,7 @@ export function useSync(): SyncState {
           setError(message);
         }
       } else {
-        // Has local data → push to cloud
+        // Has local data → full two-way sync
         await syncNow();
       }
     };
@@ -164,6 +171,38 @@ export function useSync(): SyncState {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Periodic sync every 5 minutes when user is signed in
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (user && !isSyncingRef.current && !isSigningOutRef.current) {
+        syncNow();
+      }
+    }, SYNC_INTERVAL_MS);
+
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  // Sync when tab becomes visible again (e.g. switching back from another tab/app)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === "visible" &&
+        user &&
+        !isSyncingRef.current &&
+        !isSigningOutRef.current
+      ) {
+        syncNow();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   return {
     isSyncing,

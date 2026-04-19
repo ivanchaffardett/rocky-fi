@@ -8,12 +8,14 @@ export const profileRepository: IProfileRepository = {
   },
 
   async save(data: Omit<FinancialProfile, "id">): Promise<FinancialProfile> {
+    const now = new Date().toISOString();
+    const withMeta = { ...data, updatedAt: now };
     const existing = await profileRepository.get();
     if (existing?.id !== undefined) {
-      await db.profile.update(existing.id, data);
-      return { ...existing, ...data };
+      await db.profile.update(existing.id, withMeta);
+      return { ...existing, ...withMeta };
     }
-    const id = await db.profile.add(data as FinancialProfile);
-    return { ...data, id };
+    const id = await db.profile.add(withMeta as FinancialProfile);
+    return { ...withMeta, id };
   },
 };
