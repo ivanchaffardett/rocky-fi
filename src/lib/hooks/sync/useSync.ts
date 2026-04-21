@@ -7,6 +7,16 @@ import { useProfile } from "@/lib/hooks/profile/useProfile";
 import type { User } from "@supabase/supabase-js";
 
 const SYNC_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+const SYNC_TIMEOUT_MS = 60 * 1000; // 60 seconds
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Sync timed out")), ms)
+    ),
+  ]);
+}
 
 export interface SyncState {
   isSyncing: boolean;
@@ -40,32 +50,36 @@ export function useSync(): SyncState {
       isSyncingRef.current = true;
       setIsSyncing(true);
       setError(null);
-      const supabase = createClient();
 
-      const {
-        data: { user: currentUser },
-      } = await supabase.auth.getUser();
+      await withTimeout(
+        (async () => {
+          const supabase = createClient();
 
-      if (!currentUser || isSigningOutRef.current) {
-        setUser(null);
-        return;
-      }
+          const {
+            data: { user: currentUser },
+          } = await supabase.auth.getUser();
 
-      setUser(currentUser);
+          if (!currentUser || isSigningOutRef.current) {
+            setUser(null);
+            return;
+          }
 
-      // Push local changes to cloud
-      if (!isSigningOutRef.current) {
-        await pushAll(supabase, currentUser.id, profileRef.current);
-      }
+          setUser(currentUser);
 
-      // Pull cloud changes to local (two-way merge)
-      if (!isSigningOutRef.current) {
-        await pullFromCloud(supabase, currentUser.id);
-      }
+          // Push local changes to cloud, then pull cloud changes (two-way sync)
+          if (!isSigningOutRef.current) {
+            await pushAll(supabase, currentUser.id, profileRef.current);
+          }
+          if (!isSigningOutRef.current) {
+            await pullFromCloud(supabase, currentUser.id);
+          }
 
-      if (!isSigningOutRef.current) {
-        setLastSyncedAt(new Date());
-      }
+          if (!isSigningOutRef.current) {
+            setLastSyncedAt(new Date());
+          }
+        })(),
+        SYNC_TIMEOUT_MS
+      );
     } catch (err) {
       if (!isSigningOutRef.current) {
         const message = err instanceof Error ? err.message : "Sync failed";
@@ -148,19 +162,19 @@ export function useSync(): SyncState {
   }, [profile]);
 
   // Listen for auth state changes — subscribe once, never re-subscribe
+  // Note: initial sync is handled by initializeAuth above, so we only
+  // update user state here (no duplicate syncNow on SIGNED_IN).
   useEffect(() => {
     const supabase = createClient();
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (isSigningOutRef.current) return;
 
       const currentUser = session?.user ?? null;
       setUser(currentUser);
 
-      if (event === "SIGNED_IN" && currentUser) {
-        await syncNow();
-      } else if (event === "SIGNED_OUT") {
+      if (event === "SIGNED_OUT") {
         setLastSyncedAt(null);
         setError(null);
       }

@@ -10,16 +10,19 @@ export async function pushProfile(
   userId: string,
   profile: FinancialProfile
 ): Promise<void> {
-  const { error } = await supabase.from("profiles").upsert({
-    user_id: userId,
-    name: profile.name,
-    net_monthly_income: profile.netMonthlyIncome,
-    savings_goal_type: profile.savingsGoalType,
-    savings_goal_value: profile.savingsGoalValue,
-    billing_cutoff_day: profile.billingCutoffDay,
-    currency: profile.currency,
-    updated_at: profile.updatedAt ?? new Date().toISOString(),
-  });
+  const { error } = await supabase.from("profiles").upsert(
+    {
+      user_id: userId,
+      name: profile.name,
+      net_monthly_income: profile.netMonthlyIncome,
+      savings_goal_type: profile.savingsGoalType,
+      savings_goal_value: profile.savingsGoalValue,
+      billing_cutoff_day: profile.billingCutoffDay,
+      currency: profile.currency,
+      updated_at: profile.updatedAt ?? new Date().toISOString(),
+    },
+    { onConflict: "user_id" }
+  );
   if (error) throw new Error(`Failed to sync profile: ${error.message}`);
 }
 
@@ -159,14 +162,17 @@ export async function pushAllocation(
   const allocation = await db.allocation.toCollection().first();
   if (!allocation) return;
 
-  const { error } = await supabase.from("allocations").upsert({
-    user_id: userId,
-    to_save_amount: allocation.toSaveAmount,
-    to_spend_amount: allocation.toSpendAmount,
-    mode: allocation.mode,
-    percentage: allocation.percentage,
-    updated_at: allocation.updatedAt ?? new Date().toISOString(),
-  });
+  const { error } = await supabase.from("allocations").upsert(
+    {
+      user_id: userId,
+      to_save_amount: allocation.toSaveAmount,
+      to_spend_amount: allocation.toSpendAmount,
+      mode: allocation.mode,
+      percentage: allocation.percentage,
+      updated_at: allocation.updatedAt ?? new Date().toISOString(),
+    },
+    { onConflict: "user_id" }
+  );
   if (error) throw new Error(`Failed to sync allocation: ${error.message}`);
 }
 
@@ -267,21 +273,37 @@ export async function pushAll(
   userId: string,
   profile: FinancialProfile | null
 ): Promise<void> {
-  if (profile) await pushProfile(supabase, userId, profile);
-  await pushExpenses(supabase, userId);
-  await pushAccounts(supabase, userId);
-  await pushAccountHistory(supabase, userId);
-  await pushCategories(supabase, userId);
-  await pushAllocation(supabase, userId);
-  await pushSavingsBuckets(supabase, userId);
-  await pushExchangeRates(supabase, userId);
-  await pushIncomes(supabase, userId);
+  const errors: string[] = [];
+  const tryPush = async (name: string, fn: () => Promise<void>) => {
+    try {
+      await fn();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : `${name} sync failed`;
+      errors.push(msg);
+      console.error(`Push ${name}:`, msg);
+    }
+  };
+
+  if (profile) await tryPush("profile", () => pushProfile(supabase, userId, profile));
+  await tryPush("expenses", () => pushExpenses(supabase, userId));
+  await tryPush("accounts", () => pushAccounts(supabase, userId));
+  await tryPush("accountHistory", () => pushAccountHistory(supabase, userId));
+  await tryPush("categories", () => pushCategories(supabase, userId));
+  await tryPush("allocation", () => pushAllocation(supabase, userId));
+  await tryPush("savingsBuckets", () => pushSavingsBuckets(supabase, userId));
+  await tryPush("exchangeRates", () => pushExchangeRates(supabase, userId));
+  await tryPush("incomes", () => pushIncomes(supabase, userId));
+
+  if (errors.length > 0) {
+    throw new Error(`Sync errors: ${errors.join("; ")}`);
+  }
 }
 
 // ─── Pull From Cloud (two-way merge) ─────────────────────────────────────
 
 /**
  * Pulls data from Supabase and merges into local IndexedDB.
+ * - Fetches all tables in parallel for speed.
  * - New cloud records are inserted locally.
  * - Cloud records newer than local (by updated_at) overwrite local.
  * - Cloud soft-deletes are applied locally.
@@ -291,15 +313,33 @@ export async function pullFromCloud(
   supabase: SupabaseClient,
   userId: string
 ): Promise<void> {
-  // ── Profile ──
-  const { data: profileData, error: profileError } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("user_id", userId)
-    .single();
+  // Fetch all tables in parallel
+  const [
+    profileResult,
+    categoriesResult,
+    accountsResult,
+    historyResult,
+    expensesResult,
+    allocResult,
+    bucketsResult,
+    ratesResult,
+    incomesResult,
+  ] = await Promise.all([
+    supabase.from("profiles").select("*").eq("user_id", userId).single(),
+    supabase.from("categories").select("*").eq("user_id", userId),
+    supabase.from("accounts").select("*").eq("user_id", userId),
+    supabase.from("account_history").select("*").eq("user_id", userId),
+    supabase.from("expenses").select("*").eq("user_id", userId),
+    supabase.from("allocations").select("*").eq("user_id", userId).single(),
+    supabase.from("savings_buckets").select("*").eq("user_id", userId),
+    supabase.from("exchange_rates").select("*").eq("user_id", userId),
+    supabase.from("incomes").select("*").eq("user_id", userId),
+  ]);
 
-  if (profileError && profileError.code !== "PGRST116") {
-    throw new Error(`Failed to pull profile: ${profileError.message}`);
+  // ── Merge Profile ──
+  const profileData = profileResult.data;
+  if (profileResult.error && profileResult.error.code !== "PGRST116") {
+    console.error("Pull profile error:", profileResult.error.message);
   }
   if (profileData) {
     const local = await profileRepository.get();
@@ -329,12 +369,8 @@ export async function pullFromCloud(
     }
   }
 
-  // ── Categories ──
-  const { data: categoriesData } = await supabase
-    .from("categories")
-    .select("*")
-    .eq("user_id", userId);
-
+  // ── Merge Categories ──
+  const categoriesData = categoriesResult.data;
   if (categoriesData && categoriesData.length > 0) {
     for (const remote of categoriesData) {
       const local = await db.categories.get(remote.local_id);
@@ -369,12 +405,8 @@ export async function pullFromCloud(
     }
   }
 
-  // ── Accounts ──
-  const { data: accountsData } = await supabase
-    .from("accounts")
-    .select("*")
-    .eq("user_id", userId);
-
+  // ── Merge Accounts ──
+  const accountsData = accountsResult.data;
   if (accountsData && accountsData.length > 0) {
     for (const remote of accountsData) {
       const local = await db.accounts.get(remote.local_id);
@@ -407,12 +439,8 @@ export async function pullFromCloud(
     }
   }
 
-  // ── Account History ──
-  const { data: historyData } = await supabase
-    .from("account_history")
-    .select("*")
-    .eq("user_id", userId);
-
+  // ── Merge Account History ──
+  const historyData = historyResult.data;
   if (historyData && historyData.length > 0) {
     for (const remote of historyData) {
       const local = await db.accountHistory.get(remote.local_id);
@@ -443,12 +471,8 @@ export async function pullFromCloud(
     }
   }
 
-  // ── Expenses ──
-  const { data: expensesData } = await supabase
-    .from("expenses")
-    .select("*")
-    .eq("user_id", userId);
-
+  // ── Merge Expenses ──
+  const expensesData = expensesResult.data;
   if (expensesData && expensesData.length > 0) {
     for (const remote of expensesData) {
       const local = await db.expenses.get(remote.local_id);
@@ -487,14 +511,9 @@ export async function pullFromCloud(
     }
   }
 
-  // ── Allocation ──
-  const { data: allocData, error: allocError } = await supabase
-    .from("allocations")
-    .select("*")
-    .eq("user_id", userId)
-    .single();
-
-  if (allocError && allocError.code !== "PGRST116") {
+  // ── Merge Allocation ──
+  const allocData = allocResult.data;
+  if (allocResult.error && allocResult.error.code !== "PGRST116") {
     // Ignore "no rows" error
   }
   if (allocData) {
@@ -521,12 +540,8 @@ export async function pullFromCloud(
     }
   }
 
-  // ── Savings Buckets ──
-  const { data: bucketsData } = await supabase
-    .from("savings_buckets")
-    .select("*")
-    .eq("user_id", userId);
-
+  // ── Merge Savings Buckets ──
+  const bucketsData = bucketsResult.data;
   if (bucketsData && bucketsData.length > 0) {
     for (const remote of bucketsData) {
       const local = await db.savingsBuckets.get(remote.local_id);
@@ -555,12 +570,8 @@ export async function pullFromCloud(
     }
   }
 
-  // ── Exchange Rates ──
-  const { data: ratesData } = await supabase
-    .from("exchange_rates")
-    .select("*")
-    .eq("user_id", userId);
-
+  // ── Merge Exchange Rates ──
+  const ratesData = ratesResult.data;
   if (ratesData && ratesData.length > 0) {
     for (const remote of ratesData) {
       const local = await db.exchangeRates.get(remote.local_id);
@@ -591,12 +602,8 @@ export async function pullFromCloud(
     }
   }
 
-  // ── Incomes ──
-  const { data: incomesData } = await supabase
-    .from("incomes")
-    .select("*")
-    .eq("user_id", userId);
-
+  // ── Merge Incomes ──
+  const incomesData = incomesResult.data;
   if (incomesData && incomesData.length > 0) {
     for (const remote of incomesData) {
       const local = await db.incomes.get(remote.local_id);
