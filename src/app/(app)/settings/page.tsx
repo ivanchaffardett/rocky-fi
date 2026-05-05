@@ -6,18 +6,13 @@ import { useProfile } from "@/lib/hooks/profile/useProfile";
 import { useAccounts } from "@/lib/hooks/account/useAccounts";
 import { useAllocation } from "@/lib/hooks/allocation/useAllocation";
 import { useExchangeRates } from "@/lib/hooks/exchange-rate/useExchangeRates";
-import { useExpenses } from "@/lib/hooks/expense/useExpenses";
 import { useSyncContext } from "@/lib/context/sync.context";
 import { AmountText } from "@/components/design-system";
 import { Settings, Wallet, PiggyBank, BadgeDollarSign, ChevronRight, Cloud, LogOut, RefreshCw, Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { exportData, importData } from "@/lib/utils/data-transfer";
 import { useRef, useState } from "react";
-import {
-  computeAllocationAmounts,
-  getToSpendRemaining,
-  getToSaveRemaining,
-} from "@/lib/utils/calculations";
+import { computeAllocationAmounts } from "@/lib/utils/calculations";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -25,7 +20,6 @@ export default function ProfilePage() {
   const { accounts, loading: accountsLoading } = useAccounts();
   const { allocation, loading: allocationLoading } = useAllocation();
   const { getTotalBalance, loading: ratesLoading } = useExchangeRates();
-  const { expenses } = useExpenses(profile?.billingCutoffDay);
   const { user, isSyncing, lastSyncedAt, syncNow, signOut } = useSyncContext();
   const importRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
@@ -53,8 +47,6 @@ export default function ProfilePage() {
       )
     : { toSave: 0, toSpend: totalBalance };
 
-  const toSpendRemaining = getToSpendRemaining(alloc.toSpend, expenses);
-  const toSaveRemaining = getToSaveRemaining(alloc.toSave, expenses);
 
   // User initials for avatar
   const name = profile?.name ?? "";
@@ -151,7 +143,7 @@ export default function ProfilePage() {
                 <p className="text-xs font-medium text-muted-foreground dark:text-white">To Spend</p>
               </div>
               {allocation ? (
-                <AmountText amount={toSpendRemaining} size="md" />
+                <AmountText amount={alloc.toSpend} size="md" />
               ) : (
                 <Link
                   href="/settings/allocation"
@@ -170,7 +162,7 @@ export default function ProfilePage() {
                 <p className="text-xs font-medium text-muted-foreground dark:text-white">Saved</p>
               </div>
               {allocation ? (
-                <AmountText amount={toSaveRemaining} size="md" variant="positive" />
+                <AmountText amount={alloc.toSave} size="md" variant="positive" />
               ) : (
                 <Link
                   href="/settings/allocation"

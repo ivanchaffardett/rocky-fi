@@ -1,12 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import {
-  getSavingsGoalAmount,
-  getActualSavings,
-  getBudgetUsagePercent,
-} from "@/lib/utils/calculations";
-import type { Expense, FinancialProfile } from "@/lib/types";
+import { getSavingsGoalAmount, getBudgetUsagePercent } from "@/lib/utils/calculations";
+import type { FinancialProfile } from "@/lib/types";
 
 export interface SavingsState {
   goalAmount: number;
@@ -18,17 +14,16 @@ export interface SavingsState {
 
 export function useSavings(
   profile: FinancialProfile | null,
-  expenses: Expense[]
+  actualSaved: number
 ): SavingsState | null {
   return useMemo(() => {
     if (!profile) return null;
 
     const goalAmount = getSavingsGoalAmount(profile);
-    const actualSavings = getActualSavings(profile, expenses);
-    const progressPercent = getBudgetUsagePercent(actualSavings, goalAmount);
-    const isOnTrack = actualSavings >= goalAmount;
-    const shortfall = Math.max(0, goalAmount - actualSavings);
+    const progressPercent = getBudgetUsagePercent(actualSaved, goalAmount);
+    const isOnTrack = actualSaved >= goalAmount;
+    const shortfall = Math.max(0, goalAmount - actualSaved);
 
-    return { goalAmount, actualSavings, progressPercent, isOnTrack, shortfall };
-  }, [profile, expenses]);
+    return { goalAmount, actualSavings: actualSaved, progressPercent, isOnTrack, shortfall };
+  }, [profile, actualSaved]);
 }

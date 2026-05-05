@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useExchangeRates } from "@/lib/hooks/exchange-rate/useExchangeRates";
 import { EmptyState } from "@/components/design-system";
-import { ArrowLeft, Plus, ArrowLeftRight, Trash2, X } from "lucide-react";
+import { ArrowLeft, Plus, ArrowLeftRight, Trash2, X, Pencil } from "lucide-react";
+import type { ExchangeRate } from "@/lib/types";
 
 const currencies = ["USD", "EUR", "GBP", "BRL", "ARS", "COP"];
 
@@ -13,9 +14,34 @@ export default function ExchangeRatesPage() {
   const { rates, loading, saveRate, removeRate } = useExchangeRates();
 
   const [showForm, setShowForm] = useState(false);
+  const [editingRate, setEditingRate] = useState<ExchangeRate | null>(null);
   const [fromCurrency, setFromCurrency] = useState("USD");
   const [toCurrency, setToCurrency] = useState("EUR");
   const [rateValue, setRateValue] = useState("");
+
+  const isEditing = editingRate !== null;
+
+  function openCreate() {
+    setEditingRate(null);
+    setFromCurrency("USD");
+    setToCurrency("EUR");
+    setRateValue("");
+    setShowForm(true);
+  }
+
+  function openEdit(rate: ExchangeRate) {
+    setEditingRate(rate);
+    setFromCurrency(rate.fromCurrency);
+    setToCurrency(rate.toCurrency);
+    setRateValue(rate.rate.toString());
+    setShowForm(true);
+  }
+
+  function closeForm() {
+    setShowForm(false);
+    setEditingRate(null);
+    setRateValue("");
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -27,9 +53,15 @@ export default function ExchangeRatesPage() {
       rate: num,
       updatedAt: new Date().toISOString(),
     });
-    setRateValue("");
-    setShowForm(false);
+    closeForm();
   }
+
+  const previewInverse = (() => {
+    const num = parseFloat(rateValue);
+    if (isNaN(num) || num <= 0 || fromCurrency === toCurrency) return null;
+    const inverse = 1 / num;
+    return `1 ${toCurrency} = ${inverse.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 })} ${fromCurrency}`;
+  })();
 
   if (loading) {
     return (
@@ -64,7 +96,7 @@ export default function ExchangeRatesPage() {
             </div>
           </div>
           <button
-            onClick={() => setShowForm(true)}
+            onClick={openCreate}
             className="w-10 h-10 rounded-full bg-[#414188] dark:bg-[#cdf49d] flex items-center justify-center shadow-md transition-transform hover:scale-105"
           >
             <Plus size={20} className="text-white dark:text-[#1a1a3e]" />
@@ -79,14 +111,16 @@ export default function ExchangeRatesPage() {
             icon={<ArrowLeftRight size={40} className="text-muted-foreground" />}
             title="No exchange rates"
             description="Add rates to convert between currencies for multi-currency accounts."
-            action={{ label: "Add Rate", onClick: () => setShowForm(true) }}
+            action={{ label: "Add Rate", onClick: openCreate }}
           />
         ) : (
           <div className="space-y-3">
             {rates.map((r) => (
-              <div
+              <button
                 key={r.id}
-                className="bg-muted rounded-2xl px-4 py-4 flex items-center justify-between"
+                type="button"
+                onClick={() => openEdit(r)}
+                className="bg-muted rounded-2xl px-4 py-4 flex items-center justify-between w-full text-left hover:bg-muted/70 active:bg-muted/60 transition-colors"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -98,14 +132,31 @@ export default function ExchangeRatesPage() {
                     1 {r.fromCurrency} = {r.rate.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 })} {r.toCurrency}
                   </p>
                 </div>
-                <button
-                  onClick={() => removeRate(r.id!)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-negative transition-colors"
-                  aria-label="Remove rate"
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
+                <div className="flex items-center gap-1">
+                  <span className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground">
+                    <Pencil size={14} />
+                  </span>
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeRate(r.id!);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        removeRate(r.id!);
+                      }
+                    }}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-negative transition-colors cursor-pointer"
+                    aria-label="Remove rate"
+                  >
+                    <Trash2 size={15} />
+                  </span>
+                </div>
+              </button>
             ))}
           </div>
         )}
@@ -116,9 +167,11 @@ export default function ExchangeRatesPage() {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40">
           <div className="w-full max-w-lg bg-background rounded-t-3xl p-5 pb-28 space-y-5 animate-in slide-in-from-bottom duration-300 overflow-y-auto max-h-[85vh]">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-foreground">Add Exchange Rate</h2>
+              <h2 className="text-lg font-semibold text-foreground">
+                {isEditing ? "Edit Exchange Rate" : "Add Exchange Rate"}
+              </h2>
               <button
-                onClick={() => setShowForm(false)}
+                onClick={closeForm}
                 className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
               >
                 <X size={18} />
@@ -132,7 +185,8 @@ export default function ExchangeRatesPage() {
                   <select
                     value={fromCurrency}
                     onChange={(e) => setFromCurrency(e.target.value)}
-                    className={inputClass}
+                    disabled={isEditing}
+                    className={`${inputClass} disabled:opacity-60 disabled:cursor-not-allowed`}
                   >
                     {currencies.map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -144,7 +198,8 @@ export default function ExchangeRatesPage() {
                   <select
                     value={toCurrency}
                     onChange={(e) => setToCurrency(e.target.value)}
-                    className={inputClass}
+                    disabled={isEditing}
+                    className={`${inputClass} disabled:opacity-60 disabled:cursor-not-allowed`}
                   >
                     {currencies.map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -170,6 +225,11 @@ export default function ExchangeRatesPage() {
                   required
                   className={inputClass}
                 />
+                {previewInverse && (
+                  <p className="text-xs text-muted-foreground pt-1">
+                    Inverse: {previewInverse}
+                  </p>
+                )}
               </div>
 
               <button
@@ -177,7 +237,7 @@ export default function ExchangeRatesPage() {
                 disabled={fromCurrency === toCurrency}
                 className="w-full bg-[#414188] dark:bg-[#cdf49d] text-white dark:text-[#1a1a3e] hover:opacity-90 active:opacity-80 font-medium py-3 rounded-2xl transition-colors text-sm disabled:opacity-50"
               >
-                Save Rate
+                {isEditing ? "Update Rate" : "Save Rate"}
               </button>
             </form>
           </div>

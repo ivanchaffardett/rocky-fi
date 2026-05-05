@@ -10,15 +10,18 @@ export async function pushProfile(
   userId: string,
   profile: FinancialProfile
 ): Promise<void> {
-  const { error } = await supabase.from("profiles").upsert({
-    user_id: userId,
-    name: profile.name,
-    net_monthly_income: profile.netMonthlyIncome,
-    savings_goal_type: profile.savingsGoalType,
-    savings_goal_value: profile.savingsGoalValue,
-    billing_cutoff_day: profile.billingCutoffDay,
-    currency: profile.currency,
-  });
+  const { error } = await supabase.from("profiles").upsert(
+    {
+      user_id: userId,
+      name: profile.name,
+      net_monthly_income: profile.netMonthlyIncome,
+      savings_goal_type: profile.savingsGoalType,
+      savings_goal_value: profile.savingsGoalValue,
+      billing_cutoff_day: profile.billingCutoffDay,
+      currency: profile.currency,
+    },
+    { onConflict: "user_id" }
+  );
   if (error) throw new Error(`Failed to sync profile: ${error.message}`);
 }
 
@@ -136,13 +139,16 @@ export async function pushAllocation(
   const allocation = await db.allocation.toCollection().first();
   if (!allocation) return;
 
-  const { error } = await supabase.from("allocations").upsert({
-    user_id: userId,
-    to_save_amount: allocation.toSaveAmount,
-    to_spend_amount: allocation.toSpendAmount,
-    mode: allocation.mode,
-    percentage: allocation.percentage,
-  });
+  const { error } = await supabase.from("allocations").upsert(
+    {
+      user_id: userId,
+      to_save_amount: allocation.toSaveAmount,
+      to_spend_amount: allocation.toSpendAmount,
+      mode: allocation.mode,
+      percentage: allocation.percentage,
+    },
+    { onConflict: "user_id" }
+  );
   if (error) throw new Error(`Failed to sync allocation: ${error.message}`);
 }
 

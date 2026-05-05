@@ -11,7 +11,13 @@
       "Bash(curl -s https://pocwpdwqnzgafwcquitd.supabase.co/rest/v1/profiles?select=* -H 'apikey: sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM' -H 'Authorization: Bearer sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM')",
       "Bash(curl -s \"https://pocwpdwqnzgafwcquitd.supabase.co/rest/v1/expenses?select=*\" -H \"apikey: sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM\" -H \"Authorization: Bearer sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM\")",
       "Bash(curl -s \"https://pocwpdwqnzgafwcquitd.supabase.co/rest/v1/expenses?select=*&limit=0\" -H \"apikey: sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM\" -H \"Authorization: Bearer sb_publishable_Vk_Z35IYC-hyO5caFPgO5A_8QohJNXM\" -H \"Prefer: count=exact\" -v)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "WebFetch(domain:github.com)",
+      "WebSearch",
+      "WebFetch(domain:api.github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Read(//Users/ariamsalazar/Documents/Personal AS/Assignmets Test/lodgify-frontend-challenge-public/**)",
+      "Bash(npm install *)"
     ]
   }
 }
