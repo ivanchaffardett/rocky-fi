@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { expenseRepository } from "@/lib/db/expense/expense.repository";
 import { getBillingCycleRange, formatDateISO } from "@/lib/utils/dates";
 import type { Expense } from "@/lib/types";
@@ -8,22 +8,29 @@ import type { Expense } from "@/lib/types";
 export function useExpenses(cutoffDay?: number) {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
+  const loadIdRef = useRef(0);
 
   const loadExpenses = useCallback(async () => {
+    const id = ++loadIdRef.current;
     try {
+      let result: Expense[];
       if (cutoffDay === undefined) {
-        const all = await expenseRepository.getAll();
-        setExpenses(all);
+        result = await expenseRepository.getAll();
       } else {
         const { start, end } = getBillingCycleRange(cutoffDay);
-        const cycleExpenses = await expenseRepository.getByMonth(
+        result = await expenseRepository.getByMonth(
           formatDateISO(start),
           formatDateISO(end)
         );
-        setExpenses(cycleExpenses);
+      }
+      // Discard results from stale loads (e.g. cutoffDay changed mid-query)
+      if (id === loadIdRef.current) {
+        setExpenses(result);
       }
     } finally {
-      setLoading(false);
+      if (id === loadIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [cutoffDay]);
 

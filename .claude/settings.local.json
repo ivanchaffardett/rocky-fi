@@ -14,7 +14,10 @@
       "Bash(npx tsc:*)",
       "Bash(cat /Users/ivanchaffardett/Projects/rocky-fi/src/app/\\\\\\(auth\\\\\\)/login/page.tsx)",
       "Bash(cat /Users/ivanchaffardett/Projects/rocky-fi/src/app/\\\\\\(app\\\\\\)/settings/page.tsx)",
-      "Bash(cat /Users/ivanchaffardett/Projects/rocky-fi/src/app/\\\\\\(app\\\\\\)/layout.tsx)"
+      "Bash(cat /Users/ivanchaffardett/Projects/rocky-fi/src/app/\\\\\\(app\\\\\\)/layout.tsx)",
+      "Bash(ls -la /Users/ivanchaffardett/Projects/rocky-fi/src/app/\\\\\\(app\\\\\\)/)",
+      "Bash(grep -E \"page\\\\.tsx|\\\\.tsx$\")",
+      "Bash(ls -la \"/Users/ivanchaffardett/Projects/rocky-fi/src/app/\\(app\\)/\")"
     ]
   }
 }

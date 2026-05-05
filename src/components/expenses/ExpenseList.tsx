@@ -26,12 +26,13 @@ function groupByDate(expenses: Expense[]): Record<string, Expense[]> {
 
 function formatGroupDate(dateISO: string): string {
   const date = new Date(dateISO + "T00:00:00");
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
+  const now = new Date();
+  const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const yesterdayISO = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
 
-  if (dateISO === today.toISOString().split("T")[0]) return "Today";
-  if (dateISO === yesterday.toISOString().split("T")[0]) return "Yesterday";
+  if (dateISO === todayISO) return "Today";
+  if (dateISO === yesterdayISO) return "Yesterday";
 
   return date.toLocaleDateString("en-US", {
     weekday: "short",
