@@ -17,7 +17,13 @@
       "WebFetch(domain:api.github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "Read(//Users/ariamsalazar/Documents/Personal AS/Assignmets Test/lodgify-frontend-challenge-public/**)",
-      "Bash(npm install *)"
+      "Bash(npm install *)",
+      "Bash(cat /Users/ivanchaffardett/Projects/rocky-fi/src/app/\\\\\\(auth\\\\\\)/login/page.tsx)",
+      "Bash(cat /Users/ivanchaffardett/Projects/rocky-fi/src/app/\\\\\\(app\\\\\\)/settings/page.tsx)",
+      "Bash(cat /Users/ivanchaffardett/Projects/rocky-fi/src/app/\\\\\\(app\\\\\\)/layout.tsx)",
+      "Bash(ls -la /Users/ivanchaffardett/Projects/rocky-fi/src/app/\\\\\\(app\\\\\\)/)",
+      "Bash(grep -E \"page\\\\.tsx|\\\\.tsx$\")",
+      "Bash(ls -la \"/Users/ivanchaffardett/Projects/rocky-fi/src/app/\\(app\\)/\")"
     ]
   }
 }

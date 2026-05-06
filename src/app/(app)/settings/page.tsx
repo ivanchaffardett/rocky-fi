@@ -20,7 +20,8 @@ export default function ProfilePage() {
   const { accounts, loading: accountsLoading } = useAccounts();
   const { allocation, loading: allocationLoading } = useAllocation();
   const { getTotalBalance, loading: ratesLoading } = useExchangeRates();
-  const { user, isSyncing, lastSyncedAt, syncNow, signOut } = useSyncContext();
+  const { expenses } = useExpenses(profile?.billingCutoffDay);
+  const { user, isSyncing, lastSyncedAt, error: syncError, syncNow, signOut } = useSyncContext();
   const importRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
 
@@ -243,6 +244,12 @@ export default function ProfilePage() {
                     {isSyncing && <RefreshCw size={16} className="text-primary animate-spin" />}
                   </div>
                 </div>
+
+                {syncError && (
+                  <div className="bg-negative-subtle rounded-lg p-3">
+                    <p className="text-xs font-medium text-negative">{syncError}</p>
+                  </div>
+                )}
 
                 <Button
                   onClick={syncNow}

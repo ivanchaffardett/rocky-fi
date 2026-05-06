@@ -4,25 +4,34 @@ import type { IAccountRepository } from "@/lib/repositories/account/account.repo
 
 export const accountRepository: IAccountRepository = {
   async getAll(): Promise<Account[]> {
-    return db.accounts.toArray();
+    return db.accounts.filter((a) => !a.deletedAt).toArray();
   },
 
   async getById(id: number): Promise<Account | undefined> {
-    return db.accounts.get(id);
+    const record = await db.accounts.get(id);
+    return record && !record.deletedAt ? record : undefined;
   },
 
   async add(account: Omit<Account, "id">): Promise<Account> {
-    const id = await db.accounts.add(account as Account);
-    return { ...account, id };
+    const now = new Date().toISOString();
+    const withMeta = {
+      ...account,
+      updatedAt: now,
+      synced: false,
+    } as Account;
+    const id = await db.accounts.add(withMeta);
+    return { ...withMeta, id };
   },
 
   async update(id: number, data: Partial<Account>): Promise<Account> {
-    await db.accounts.update(id, data);
+    const now = new Date().toISOString();
+    await db.accounts.update(id, { ...data, updatedAt: now, synced: false });
     const updated = await db.accounts.get(id);
     return updated!;
   },
 
   async remove(id: number): Promise<void> {
-    await db.accounts.delete(id);
+    const now = new Date().toISOString();
+    await db.accounts.update(id, { deletedAt: now, updatedAt: now, synced: false });
   },
 };

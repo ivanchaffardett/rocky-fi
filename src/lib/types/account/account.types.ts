@@ -7,6 +7,7 @@ export interface Account {
   balance: number;
   currency: string;
   updatedAt: string; // ISO date string
+  deletedAt?: string;
   synced?: boolean;
 }
 
@@ -15,4 +16,7 @@ export interface AccountHistory {
   accountId: number;
   balance: number;
   date: string; // ISO date string
+  updatedAt?: string;
+  deletedAt?: string;
+  synced?: boolean;
 }

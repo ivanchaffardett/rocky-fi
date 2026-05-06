@@ -4,19 +4,31 @@ import type { IIncomeRepository } from "@/lib/repositories/income/income.reposit
 
 export const incomeRepository: IIncomeRepository = {
   async getAll(): Promise<Income[]> {
-    return db.incomes.toArray();
+    return db.incomes.filter((i) => !i.deletedAt).toArray();
   },
 
   async getByMonth(start: string, end: string): Promise<Income[]> {
-    return db.incomes.where("date").between(start, end, true, true).toArray();
+    return db.incomes
+      .where("date")
+      .between(start, end, true, true)
+      .filter((i) => !i.deletedAt)
+      .toArray();
   },
 
   async add(income: Omit<Income, "id">): Promise<Income> {
-    const id = await db.incomes.add(income as Income);
-    return { ...income, id };
+    const now = new Date().toISOString();
+    const withMeta = {
+      ...income,
+      updatedAt: now,
+      createdAt: income.createdAt ?? now,
+      synced: false,
+    } as Income;
+    const id = await db.incomes.add(withMeta);
+    return { ...withMeta, id };
   },
 
   async remove(id: number): Promise<void> {
-    await db.incomes.delete(id);
+    const now = new Date().toISOString();
+    await db.incomes.update(id, { deletedAt: now, updatedAt: now, synced: false });
   },
 };

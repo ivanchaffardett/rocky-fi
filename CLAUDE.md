@@ -48,6 +48,7 @@ src/
 │   │       ├── allocation/ # Allocation & Savings (split setup + buckets)
 │   │       └── exchange-rates/ # Manual exchange rate management
 │   ├── api/auth/callback/  # Supabase OAuth callback
+│   ├── api/auth/signout/   # Server-side sign out
 │   └── api/sync/           # Cloud sync endpoint
 ├── components/
 │   ├── ui/                 # shadcn/ui (auto-generated, do not edit manually)
@@ -62,7 +63,7 @@ src/
 │   └── shared/             # BottomNav, Header, OfflineBanner, ThemeToggle, RockyLogo
 ├── lib/
 │   ├── db/                 # Dexie implementations, organized by entity
-│   │   ├── schema.ts       # Dexie db instance + table definitions (v3)
+│   │   ├── schema.ts       # Dexie db instance + table definitions (v4)
 │   │   ├── profile/        # profile.repository.ts
 │   │   ├── budget/         # budget.repository.ts
 │   │   ├── expense/        # expense.repository.ts
@@ -93,7 +94,8 @@ src/
 │   │   ├── savings-bucket/ # useSavingsBuckets.ts
 │   │   ├── exchange-rate/  # useExchangeRates.ts
 │   │   └── sync/           # useSync.ts
-│   ├── supabase/           # client.ts (browser), server.ts (SSR), sync.ts
+│   ├── context/            # React contexts (SyncProvider wraps app layout)
+│   ├── supabase/           # client.ts (browser), server.ts (SSR), sync.ts (push/pull logic)
 │   ├── types/              # Domain types, organized by entity
 │   │   ├── profile/        # profile.types.ts
 │   │   ├── budget/         # budget.types.ts
@@ -111,12 +113,17 @@ src/
 
 - **Offline-first:** all reads/writes go to Dexie (IndexedDB) first. Supabase sync runs in the background when online.
 - **Auth is optional:** the app works fully without login. Signing into Supabase enables cross-device sync.
+- **Two-way sync:** push-then-pull strategy. Local changes (marked `synced: false`) push to Supabase, then cloud data is pulled and merged using `updated_at` timestamp comparison (cloud wins if newer). Pull queries run in parallel via `Promise.all` for speed.
+- **Soft deletes:** deletable entities use a `deletedAt` field instead of hard deletes. Soft-deleted records are synced to cloud so deletions propagate across devices. Repositories filter out soft-deleted records on reads.
+- **Sync lifecycle:** initial sync on sign-in (`initializeAuth`), periodic sync every 5 minutes, sync on tab visibility change. 60-second timeout prevents indefinite hangs.
+- **Singleton entities:** Profile and Allocation are singletons — always pushed (no `synced` flag), never soft-deleted. Upsert uses `onConflict: "user_id"`.
+- **Multi-record entities:** Expenses, Categories, Accounts, AccountHistory, SavingsBuckets, ExchangeRates, Incomes use `onConflict: "user_id,local_id"` for upsert.
 - **Fixed expense auto-registration:** `lib/db/fixed-expenses/fixed-expenses.ts` seeds recurring expenses on app load when a new billing cycle starts.
 - **Smart alerts:** computed client-side in `hooks/dashboard/useAlerts.ts` from current budget state — no backend required.
 - **Excel import:** handled entirely client-side via ExcelJS — no file upload to a server.
 - **Repository pattern:** `lib/repositories/` holds abstract interfaces; `lib/db/` holds Dexie implementations. Hooks consume repositories, not Dexie directly.
 - **Additional income:** `Income` records track one-off earnings per billing cycle. UI lives inside the Net Monthly Income card in Settings. `useIncome(billingCutoffDay)` scopes queries to the current cycle automatically.
-- **DB versioning:** schema is at version 3 — always add new tables in a new `db.version(n).stores({...})` block, never mutate an existing version.
+- **DB versioning:** schema is at version 4 — always add new tables in a new `db.version(n).stores({...})` block, never mutate an existing version.
 - **Accounts & allocation:** `Account` records store bank/cash balances (cycle-independent, manually updated). `Allocation` splits total balance across accounts into "To Save" and "To Spend" (fixed amount or percentage). `SavingsBucket` subdivides the "To Save" pool into named buckets. `ExchangeRate` stores manual currency conversion rates.
 - **Expense sourcing:** each expense optionally links to an `Account` (auto-decrements balance) and has a `source` ("to-spend" or "to-save", defaults to "to-spend").
 
@@ -129,15 +136,17 @@ src/
 
 ## Core Domain Types
 
-- `FinancialProfile` — name (optional), net monthly income, savings goal (fixed amount or % of income), billing cutoff day, currency
-- `Category` — name, type (`fixed` | `dynamic`), monthly spending limit, color, icon
-- `Expense` — categoryId, amount, description, date (ISO), type (`fixed` | `dynamic`), synced flag, accountId (optional), source (`"to-spend"` | `"to-save"`, optional, defaults to `"to-spend"`)
-- `Income` — amount, description, date (ISO), synced flag — represents one-off additional earnings within a billing cycle (e.g. freelance, bonus)
-- `Account` — name, type (`bank` | `cash` | `other`), balance, currency (string), updatedAt, synced flag
-- `AccountHistory` — accountId, balance, date — snapshot on each balance update
-- `Allocation` — toSaveAmount, toSpendAmount, mode (`percentage` | `fixed`), percentage (optional)
-- `SavingsBucket` — name, amount — named subdivision of the "To Save" pool
-- `ExchangeRate` — fromCurrency, toCurrency, rate, updatedAt — manually entered by user
+All mutable entities include `updatedAt` (ISO string, auto-set by repositories). Deletable entities also have `deletedAt` (soft-delete) and `synced` (boolean, marks whether pushed to cloud).
+
+- `FinancialProfile` — name (optional), net monthly income, savings goal (fixed amount or % of income), billing cutoff day, currency, updatedAt
+- `Category` — name, type (`fixed` | `dynamic`), monthly spending limit, color, icon, updatedAt, deletedAt, synced
+- `Expense` — categoryId, amount, description, date (ISO), type (`fixed` | `dynamic`), accountId (optional), source (`"to-spend"` | `"to-save"`), updatedAt, deletedAt, synced
+- `Income` — amount, description, date (ISO), createdAt, updatedAt, deletedAt, synced — represents one-off additional earnings within a billing cycle (e.g. freelance, bonus)
+- `Account` — name, type (`bank` | `cash` | `other`), balance, currency (string), updatedAt, deletedAt, synced
+- `AccountHistory` — accountId, balance, date, updatedAt, deletedAt, synced — snapshot on each balance update
+- `Allocation` — toSaveAmount, toSpendAmount, mode (`percentage` | `fixed`), percentage (optional), updatedAt
+- `SavingsBucket` — name, amount, updatedAt, deletedAt, synced — named subdivision of the "To Save" pool
+- `ExchangeRate` — fromCurrency, toCurrency, rate, updatedAt, deletedAt, synced — manually entered by user
 
 ## Team
 
@@ -254,31 +263,19 @@ Nice-to-haves for after the core product is complete. Not in scope yet — colle
 - **Notifications / Reminders** — push or in-app reminders (e.g. log your expenses, approaching budget limit, billing cycle ending soon). Would leverage the PWA service worker for push notifications.
 - **AI spending insights** — integrate an AI model (e.g. Claude API) to analyze the user's spending and saving patterns and surface personalized insights. Could manifest as a dedicated "Insights" section, a chat-style interface, or enriched smart alerts. Potential prompts: "You spend 40% more on dining out in weekends", "At this pace you won't hit your savings goal", "Your grocery budget has been under limit 3 cycles in a row."
 
-## Pending Action: Supabase Migration (Ivan)
+## Supabase Migrations
 
-**Status:** PENDING — Ivan has Supabase dashboard access.
+All migrations have been applied. Files live in `supabase/migrations/`:
 
-The sync system now supports all data modules, but 7 new tables need to be created in Supabase. Run the SQL in `supabase/migrations/002_all_tables.sql` via **Supabase Dashboard → SQL Editor**.
+| File | Purpose | Status |
+|---|---|---|
+| `002_all_tables.sql` | Creates accounts, account_history, categories, allocations, savings_buckets, exchange_rates, incomes tables with RLS | ✅ Applied |
+| `003_sync_improvements.sql` | Adds `updated_at` and `deleted_at` columns to all tables for two-way sync | ✅ Applied |
+| `004_fix_expenses_constraint.sql` | Adds `unique(user_id, local_id)` constraint to expenses table + `local_id` column | ✅ Applied |
 
-**Tables to create:**
-| Table | Syncs with |
-|---|---|
-| `accounts` | Bank/cash accounts + balances |
-| `account_history` | Balance change snapshots |
-| `categories` | Budget categories |
-| `allocations` | To Save / To Spend split |
-| `savings_buckets` | Named savings subdivisions |
-| `exchange_rates` | Manual currency conversion rates |
-| `incomes` | One-off additional earnings |
+**Pre-existing tables:** `profiles`, `expenses` (created via Supabase Dashboard before migration system).
 
-**Already exist:** `profiles`, `expenses`
-
-**After running the migration:**
-1. Open the app while signed in
-2. Go to Settings → click "Sync Now"
-3. Verify data appears in Supabase tables
-
-**File:** `supabase/migrations/002_all_tables.sql`
+**RLS:** All tables have row-level security enabled with `auth.uid() = user_id` policies.
 
 ---
 

@@ -8,7 +8,11 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const supabase = await createClient();
-    await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      console.error("OAuth code exchange failed:", error.message);
+      return NextResponse.redirect(new URL("/login?error=auth", request.url));
+    }
   }
 
   return NextResponse.redirect(new URL(next, request.url));

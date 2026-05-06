@@ -4,21 +4,25 @@ import type { ISavingsBucketRepository } from "@/lib/repositories/savings-bucket
 
 export const savingsBucketRepository: ISavingsBucketRepository = {
   async getAll(): Promise<SavingsBucket[]> {
-    return db.savingsBuckets.toArray();
+    return db.savingsBuckets.filter((b) => !b.deletedAt).toArray();
   },
 
   async add(bucket: Omit<SavingsBucket, "id">): Promise<SavingsBucket> {
-    const id = await db.savingsBuckets.add(bucket as SavingsBucket);
-    return { ...bucket, id };
+    const now = new Date().toISOString();
+    const withMeta = { ...bucket, updatedAt: now, synced: false } as SavingsBucket;
+    const id = await db.savingsBuckets.add(withMeta);
+    return { ...withMeta, id };
   },
 
   async update(id: number, data: Partial<SavingsBucket>): Promise<SavingsBucket> {
-    await db.savingsBuckets.update(id, data);
+    const now = new Date().toISOString();
+    await db.savingsBuckets.update(id, { ...data, updatedAt: now, synced: false });
     const updated = await db.savingsBuckets.get(id);
     return updated!;
   },
 
   async remove(id: number): Promise<void> {
-    await db.savingsBuckets.delete(id);
+    const now = new Date().toISOString();
+    await db.savingsBuckets.update(id, { deletedAt: now, updatedAt: now, synced: false });
   },
 };

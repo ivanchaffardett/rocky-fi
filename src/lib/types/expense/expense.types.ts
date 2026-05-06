@@ -10,6 +10,8 @@ export interface Expense {
   type: ExpenseType;
   synced?: boolean;
   createdAt?: string;
+  updatedAt?: string;
+  deletedAt?: string;
   accountId?: number;
   source?: ExpenseSource; // defaults to "to-spend"
 }
