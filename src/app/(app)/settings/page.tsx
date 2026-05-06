@@ -20,7 +20,6 @@ export default function ProfilePage() {
   const { accounts, loading: accountsLoading } = useAccounts();
   const { allocation, loading: allocationLoading } = useAllocation();
   const { getTotalBalance, loading: ratesLoading } = useExchangeRates();
-  const { expenses } = useExpenses(profile?.billingCutoffDay);
   const { user, isSyncing, lastSyncedAt, error: syncError, syncNow, signOut } = useSyncContext();
   const importRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
