@@ -9,4 +9,5 @@ export interface FinancialProfile {
   savingsGoalValue: number; // fixed amount or percentage (0–100)
   billingCutoffDay: number; // 1–28
   currency: Currency;
+  updatedAt?: string;
 }

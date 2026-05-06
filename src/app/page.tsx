@@ -27,7 +27,6 @@ import {
   getTotalSpent,
   getSpendableIncome,
   computeAllocationAmounts,
-  getToSpendRemaining,
 } from "@/lib/utils/calculations";
 import { getBillingCycleRange } from "@/lib/utils/dates";
 
@@ -57,7 +56,6 @@ export default function HomePage() {
 
   const breakdown = getCategoryBreakdown(categories, expenses);
   const alerts = useAlerts(profile, categories, expenses);
-  const savings = useSavings(profile, expenses);
 
   const totalSpent = getTotalSpent(expenses);
   const spendable = profile ? getSpendableIncome(profile) : 0;
@@ -73,7 +71,8 @@ export default function HomePage() {
         allocation.toSaveAmount
       )
     : { toSave: 0, toSpend: totalBalance };
-  const toSpendRemaining = getToSpendRemaining(alloc.toSpend, expenses);
+
+  const savings = useSavings(profile, Math.min(alloc.toSave, totalBalance));
 
   const cycleLabel = profile?.billingCutoffDay
     ? (() => {
@@ -114,7 +113,7 @@ export default function HomePage() {
         <ThemeToggle />
       </header>
 
-      <div className="px-5 py-4 space-y-5">
+      <div className="px-5 pt-4 pb-28 space-y-5">
         {!profile ? (
           /* No profile — onboarding prompt */
           <div className="bg-primary-subtle rounded-2xl p-5">
@@ -186,7 +185,7 @@ export default function HomePage() {
                   To Spend:{" "}
                   <span className="font-medium text-foreground">
                     {primaryCurrency === "EUR" ? "€" : "$"}
-                    {toSpendRemaining.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {alloc.toSpend.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </p>
 

@@ -124,24 +124,26 @@ export function computeAllocationAmounts(
   return { toSave, toSpend: totalBalance - toSave };
 }
 
-/** Remaining "to spend" after expenses sourced from "to-spend" */
+/** Remaining "to spend" after dynamic expenses sourced from "to-spend".
+ * Fixed expenses are excluded — they're conceptually paid from monthly Income, not from the To-Spend pool. */
 export function getToSpendRemaining(
   toSpendAmount: number,
   expenses: Expense[]
 ): number {
   const spent = expenses
-    .filter((e) => !e.source || e.source === "to-spend")
+    .filter((e) => e.type !== "fixed" && (!e.source || e.source === "to-spend"))
     .reduce((sum, e) => sum + e.amount, 0);
   return toSpendAmount - spent;
 }
 
-/** Remaining "to save" after expenses sourced from "to-save" */
+/** Remaining "to save" after dynamic expenses sourced from "to-save".
+ * Fixed expenses are excluded — they're conceptually paid from monthly Income, not from the To-Save pool. */
 export function getToSaveRemaining(
   toSaveAmount: number,
   expenses: Expense[]
 ): number {
   const spent = expenses
-    .filter((e) => e.source === "to-save")
+    .filter((e) => e.type !== "fixed" && e.source === "to-save")
     .reduce((sum, e) => sum + e.amount, 0);
   return toSaveAmount - spent;
 }

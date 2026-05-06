@@ -4,4 +4,6 @@ export interface ExchangeRate {
   toCurrency: string;
   rate: number;
   updatedAt: string; // ISO date string
+  deletedAt?: string;
+  synced?: boolean;
 }

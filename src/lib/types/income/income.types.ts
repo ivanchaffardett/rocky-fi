@@ -5,4 +5,6 @@ export interface Income {
   date: string; // ISO date string
   synced?: boolean;
   createdAt?: string;
+  updatedAt?: string;
+  deletedAt?: string;
 }

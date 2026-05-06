@@ -7,6 +7,9 @@ export interface Category {
   limit: number; // monthly spending limit
   color?: string;
   icon?: string;
+  updatedAt?: string;
+  deletedAt?: string;
+  synced?: boolean;
 }
 
 export interface MonthSummary {

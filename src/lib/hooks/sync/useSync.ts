@@ -6,6 +6,18 @@ import { pushAll, pullFromCloud } from "@/lib/supabase/sync";
 import { useProfile } from "@/lib/hooks/profile/useProfile";
 import type { User } from "@supabase/supabase-js";
 
+const SYNC_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+const SYNC_TIMEOUT_MS = 60 * 1000; // 60 seconds
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Sync timed out")), ms)
+    ),
+  ]);
+}
+
 export interface SyncState {
   isSyncing: boolean;
   lastSyncedAt: Date | null;
@@ -30,7 +42,7 @@ export function useSync(): SyncState {
   // Keep profileRef current without causing callback recreation
   profileRef.current = profile;
 
-  // Stable syncNow — reads profile from ref, zero deps
+  // Stable syncNow — pushes local changes then pulls cloud changes
   const syncNow = useCallback(async () => {
     if (isSyncingRef.current || isSigningOutRef.current) return;
 
@@ -38,27 +50,36 @@ export function useSync(): SyncState {
       isSyncingRef.current = true;
       setIsSyncing(true);
       setError(null);
-      const supabase = createClient();
 
-      const {
-        data: { user: currentUser },
-      } = await supabase.auth.getUser();
+      await withTimeout(
+        (async () => {
+          const supabase = createClient();
 
-      if (!currentUser || isSigningOutRef.current) {
-        setUser(null);
-        return;
-      }
+          const {
+            data: { user: currentUser },
+          } = await supabase.auth.getUser();
 
-      setUser(currentUser);
+          if (!currentUser || isSigningOutRef.current) {
+            setUser(null);
+            return;
+          }
 
-      // Push all local data to cloud
-      if (!isSigningOutRef.current) {
-        await pushAll(supabase, currentUser.id, profileRef.current);
-      }
+          setUser(currentUser);
 
-      if (!isSigningOutRef.current) {
-        setLastSyncedAt(new Date());
-      }
+          // Push local changes to cloud, then pull cloud changes (two-way sync)
+          if (!isSigningOutRef.current) {
+            await pushAll(supabase, currentUser.id, profileRef.current);
+          }
+          if (!isSigningOutRef.current) {
+            await pullFromCloud(supabase, currentUser.id);
+          }
+
+          if (!isSigningOutRef.current) {
+            setLastSyncedAt(new Date());
+          }
+        })(),
+        SYNC_TIMEOUT_MS
+      );
     } catch (err) {
       if (!isSigningOutRef.current) {
         const message = err instanceof Error ? err.message : "Sync failed";
@@ -115,7 +136,7 @@ export function useSync(): SyncState {
           setError(message);
         }
       } else {
-        // Has local data → push to cloud
+        // Has local data → full two-way sync
         await syncNow();
       }
     };
@@ -141,19 +162,19 @@ export function useSync(): SyncState {
   }, [profile]);
 
   // Listen for auth state changes — subscribe once, never re-subscribe
+  // Note: initial sync is handled by initializeAuth above, so we only
+  // update user state here (no duplicate syncNow on SIGNED_IN).
   useEffect(() => {
     const supabase = createClient();
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (isSigningOutRef.current) return;
 
       const currentUser = session?.user ?? null;
       setUser(currentUser);
 
-      if (event === "SIGNED_IN" && currentUser) {
-        await syncNow();
-      } else if (event === "SIGNED_OUT") {
+      if (event === "SIGNED_OUT") {
         setLastSyncedAt(null);
         setError(null);
       }
@@ -164,6 +185,38 @@ export function useSync(): SyncState {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Periodic sync every 5 minutes when user is signed in
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (user && !isSyncingRef.current && !isSigningOutRef.current) {
+        syncNow();
+      }
+    }, SYNC_INTERVAL_MS);
+
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  // Sync when tab becomes visible again (e.g. switching back from another tab/app)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === "visible" &&
+        user &&
+        !isSyncingRef.current &&
+        !isSigningOutRef.current
+      ) {
+        syncNow();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   return {
     isSyncing,

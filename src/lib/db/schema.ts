@@ -48,4 +48,16 @@ db.version(3).stores({
   exchangeRates: "++id, [fromCurrency+toCurrency]",
 });
 
+db.version(4).stores({
+  expenses: "++id, categoryId, date, type, synced, accountId, source, deletedAt",
+  categories: "++id, name, type, synced, deletedAt",
+  profile: "++id",
+  incomes: "++id, date, synced, deletedAt",
+  accounts: "++id, name, type, currency, synced, deletedAt",
+  accountHistory: "++id, accountId, date, deletedAt",
+  allocation: "++id",
+  savingsBuckets: "++id, name, synced, deletedAt",
+  exchangeRates: "++id, [fromCurrency+toCurrency], synced, deletedAt",
+});
+
 export { db };

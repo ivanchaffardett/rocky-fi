@@ -55,9 +55,9 @@ export function BudgetOverview({ breakdown, onGoToBudget }: BudgetOverviewProps)
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {visible.map(({ category, spent, limit, usagePercent, remaining }) => (
-          <div key={category.id} className="bg-card rounded-2xl p-4 space-y-3">
+          <div key={category.id} className="bg-card rounded-2xl px-4 py-2.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <CategoryBadge
                 name={category.name}
